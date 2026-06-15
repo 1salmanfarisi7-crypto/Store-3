@@ -1,0 +1,404 @@
+{%- liquid
+  assign collection = collections[section.settings.collection]
+  assign products_limit = section.settings.products_limit
+  assign columns_desktop = section.settings.columns_desktop
+  assign columns_mobile = section.settings.columns_mobile
+-%}
+
+<section class="featured-collection section" id="featured-collection-{{ section.id }}">
+  <div class="page-width">
+
+    {%- comment -%} Section Header {%- endcomment -%}
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section-header {% if section.settings.header_align == 'center' %}section-header--center{% endif %} animate-on-scroll">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+        {%- endif -%}
+
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-header__desc">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Products {%- endcomment -%}
+    {%- if collection != blank and collection.products.size > 0 -%}
+      {%- if section.settings.layout == 'slider' -%}
+        {%- comment -%} Slider Layout {%- endcomment -%}
+        <div class="featured-collection__slider-wrap">
+          <div class="swiper featured-collection-swiper" id="featured-collection-swiper-{{ section.id }}">
+            <div class="swiper-wrapper">
+              {%- for product in collection.products limit: products_limit -%}
+                <div class="swiper-slide">
+                  {%- render 'product-card',
+                    product: product,
+                    show_vendor: section.settings.show_vendor,
+                    show_quick_add: section.settings.show_quick_add,
+                    show_quick_view: section.settings.show_quick_view,
+                    show_second_image: section.settings.show_second_image,
+                    image_ratio: section.settings.image_ratio,
+                    index: forloop.index0
+                  -%}
+                </div>
+              {%- endfor -%}
+            </div>
+            <div class="swiper-pagination featured-collection-pagination"></div>
+            <button class="swiper-button-prev" aria-label="Previous"></button>
+            <button class="swiper-button-next" aria-label="Next"></button>
+          </div>
+        </div>
+
+      {%- else -%}
+        {%- comment -%} Grid Layout {%- endcomment -%}
+        <div class="featured-collection__grid products-grid products-grid--{{ columns_desktop }}-col">
+          {%- for product in collection.products limit: products_limit -%}
+            <div class="animate-on-scroll delay-{{ forloop.index | modulo: 4 | times: 100 }}">
+              {%- render 'product-card',
+                product: product,
+                show_vendor: section.settings.show_vendor,
+                show_quick_add: section.settings.show_quick_add,
+                show_quick_view: section.settings.show_quick_view,
+                show_second_image: section.settings.show_second_image,
+                image_ratio: section.settings.image_ratio,
+                index: forloop.index0
+              -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- comment -%} View All Link {%- endcomment -%}
+      {%- if section.settings.show_view_all and collection.products_count > products_limit -%}
+        <div class="featured-collection__footer animate-on-scroll">
+          <a href="{{ collection.url }}" class="btn btn-outline btn-lg">
+            {{ section.settings.view_all_label | default: 'View All' }}
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      {%- endif -%}
+
+    {%- elsif collection == blank -%}
+      {%- comment -%} Placeholder {%- endcomment -%}
+      <div class="featured-collection__grid products-grid products-grid--{{ columns_desktop }}-col">
+        {%- for i in (1..products_limit) -%}
+          <div class="product-card-placeholder animate-on-scroll delay-{{ forloop.index | modulo: 4 | times: 100 }}">
+            <div class="product-card">
+              <div class="product-card__media product-card__media--{{ section.settings.image_ratio }}" style="background: var(--color-surface);">
+                {%- assign placeholder_num = forloop.index | minus: 1 | modulo: 6 | plus: 1 -%}
+                {{ 'product-' | append: placeholder_num | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+              <div class="product-card__info">
+                <p class="product-card__title">Sample Product {{ forloop.index }}</p>
+                <div class="price-wrapper"><span class="price">$99.00</span></div>
+              </div>
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<style>
+  .section-header { margin-bottom: 3rem; }
+  .section-header--center { text-align: center; }
+  .section-header__title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: var(--color-primary);
+    margin-bottom: 0.75rem;
+  }
+  .section-header__desc {
+    font-size: 1.0625rem;
+    color: var(--color-text-muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+  .section-header--center .section-header__desc { margin-left: auto; margin-right: auto; }
+
+  /* Grid */
+  .products-grid {
+    display: grid;
+    gap: 2rem 1.5rem;
+  }
+
+  .products-grid--2-col { grid-template-columns: repeat(2, 1fr); }
+  .products-grid--3-col { grid-template-columns: repeat(2, 1fr); }
+  .products-grid--4-col { grid-template-columns: repeat(2, 1fr); }
+
+  @media (min-width: 640px) {
+    .products-grid--3-col { grid-template-columns: repeat(3, 1fr); }
+    .products-grid--4-col { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (min-width: 1024px) {
+    .products-grid--2-col { grid-template-columns: repeat(2, 1fr); }
+    .products-grid--3-col { grid-template-columns: repeat(3, 1fr); }
+    .products-grid--4-col { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* Slider */
+  .featured-collection__slider-wrap { position: relative; }
+
+  .featured-collection-swiper .swiper-wrapper { align-items: stretch; }
+  .featured-collection-swiper .swiper-slide { height: auto; }
+
+  .swiper-button-prev,
+  .swiper-button-next {
+    top: calc(50% - 40px);
+  }
+
+  /* Footer */
+  .featured-collection__footer {
+    margin-top: 3rem;
+    text-align: center;
+  }
+
+  /* Placeholder */
+  .placeholder-svg {
+    width: 100%;
+    height: 100%;
+    background: var(--color-surface);
+  }
+</style>
+
+<script>
+  (function() {
+    function initFeaturedCollectionSwiper(sectionEl) {
+      const swiperEl = sectionEl.querySelector('.featured-collection-swiper');
+      if (!swiperEl) return;
+
+      const isMobile = window.innerWidth < 768;
+
+      window.LuminarySwiper?.init(swiperEl, {
+        slidesPerView: 1.2,
+        spaceBetween: 16,
+        grabCursor: true,
+        loop: {{ section.settings.enable_loop | json }},
+        autoplay: {{ section.settings.autoplay | json }} ? {
+          delay: {{ section.settings.autoplay_speed | times: 1000 }},
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        } : false,
+        pagination: {
+          el: sectionEl.querySelector('.featured-collection-pagination'),
+          clickable: true,
+        },
+        navigation: {
+          prevEl: sectionEl.querySelector('.swiper-button-prev'),
+          nextEl: sectionEl.querySelector('.swiper-button-next'),
+        },
+        keyboard: { enabled: true },
+        breakpoints: {
+          480: { slidesPerView: 2, spaceBetween: 20 },
+          768: { slidesPerView: 2.5, spaceBetween: 24 },
+          1024: { slidesPerView: {{ section.settings.columns_desktop | minus: 0.3 }}, spaceBetween: 24 },
+          1280: { slidesPerView: {{ section.settings.columns_desktop }}, spaceBetween: 28 },
+        },
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const section = document.getElementById('featured-collection-{{ section.id }}');
+      if (section) initFeaturedCollectionSwiper(section);
+    });
+
+    document.addEventListener('shopify:section:load', (e) => {
+      const section = e.target.querySelector('[id^="featured-collection-"]') || e.target;
+      initFeaturedCollectionSwiper(section);
+    });
+
+    document.addEventListener('shopify:section:unload', () => {
+      window.LuminarySwiper?.destroy('featured-collection-swiper-{{ section.id }}');
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Featured Collection",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section Header"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow Text"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured Collection"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "header_align",
+      "label": "Header Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_limit",
+      "label": "Products to Show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "slider", "label": "Slider" }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns (Desktop)",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "Columns (Mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image Ratio",
+      "options": [
+        { "value": "portrait", "label": "Portrait (3:4)" },
+        { "value": "square", "label": "Square (1:1)" },
+        { "value": "landscape", "label": "Landscape (4:3)" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "header",
+      "content": "Product Card"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show Vendor",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_second_image",
+      "label": "Show Second Image on Hover",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show Quick Add",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_view",
+      "label": "Show Quick View",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Slider Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay Speed",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "s",
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_loop",
+      "label": "Loop",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "View All"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show View All Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View All Label",
+      "default": "View All Products"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Collection",
+      "settings": {
+        "heading": "New Arrivals",
+        "eyebrow": "Shop Now",
+        "layout": "grid",
+        "columns_desktop": 4,
+        "show_view_all": true
+      }
+    }
+  ]
+}
+{% endschema %}

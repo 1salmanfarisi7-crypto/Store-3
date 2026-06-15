@@ -1,0 +1,160 @@
+<div class="comparison-section section"
+  style="padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; background: {{ section.settings.background_color }};">
+  <div class="page-width">
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section-header animate-on-scroll animate-fade-in" style="text-align: center; margin-bottom: 3rem;">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="section-eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section-heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-subheading">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- assign feature_blocks = section.blocks | where: 'type', 'feature' -%}
+    {%- assign column_blocks = section.blocks | where: 'type', 'column' -%}
+
+    {%- if column_blocks.size > 0 -%}
+      <div class="comparison-table-wrap animate-on-scroll animate-fade-in delay-100">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th class="comparison-table__feature-col"></th>
+              {%- for col in column_blocks -%}
+                <th class="comparison-table__col-head {% if col.settings.highlighted %}comparison-table__col--highlighted{% endif %}">
+                  {%- if col.settings.badge != blank -%}
+                    <span class="comparison-table__badge">{{ col.settings.badge }}</span>
+                  {%- endif -%}
+                  <span class="comparison-table__col-name">{{ col.settings.name }}</span>
+                  {%- if col.settings.price != blank -%}
+                    <span class="comparison-table__col-price">{{ col.settings.price }}</span>
+                  {%- endif -%}
+                  {%- if col.settings.cta_label != blank and col.settings.cta_link != blank -%}
+                    <a href="{{ col.settings.cta_link }}" class="btn {% if col.settings.highlighted %}btn-primary{% else %}btn-outline{% endif %} btn-sm" style="margin-top: 1rem;">
+                      {{ col.settings.cta_label }}
+                    </a>
+                  {%- endif -%}
+                </th>
+              {%- endfor -%}
+            </tr>
+          </thead>
+          <tbody>
+            {%- for feat in feature_blocks -%}
+              <tr class="comparison-table__row {% cycle 'comparison-table__row--even', '' %}">
+                <td class="comparison-table__feature-name">
+                  {{ feat.settings.name }}
+                  {%- if feat.settings.tooltip != blank -%}
+                    <span class="comparison-table__tooltip-wrap" x-data="{ open: false }">
+                      <button @mouseenter="open=true" @mouseleave="open=false" @focus="open=true" @blur="open=false" aria-label="More info about {{ feat.settings.name }}" class="comparison-table__tooltip-trigger">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                      </button>
+                      <span class="comparison-table__tooltip" x-show="open" x-cloak>{{ feat.settings.tooltip }}</span>
+                    </span>
+                  {%- endif -%}
+                </td>
+                {%- for col in column_blocks -%}
+                  {%- assign val_key = 'col_' | append: forloop.index | append: '_value' -%}
+                  {%- assign val = feat.settings[val_key] -%}
+                  <td class="comparison-table__cell {% if col.settings.highlighted %}comparison-table__col--highlighted{% endif %}">
+                    {%- if val == 'yes' or val == 'true' -%}
+                      <span class="comparison-table__check" aria-label="Included">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C4974A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                      </span>
+                    {%- elsif val == 'no' or val == 'false' or val == blank -%}
+                      <span class="comparison-table__dash" aria-label="Not included">—</span>
+                    {%- else -%}
+                      <span class="comparison-table__text">{{ val }}</span>
+                    {%- endif -%}
+                  </td>
+                {%- endfor -%}
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  .comparison-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: var(--border-radius-lg); border: 1px solid var(--color-border); }
+  .comparison-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+  .comparison-table thead th { padding: 1.5rem 1.25rem; text-align: center; border-bottom: 2px solid var(--color-border); vertical-align: top; }
+  .comparison-table__feature-col { width: 220px; text-align: left !important; }
+  .comparison-table__col-head { position: relative; display: table-cell; }
+  .comparison-table__col-head.comparison-table__col--highlighted { background: var(--color-primary); color: var(--color-background); }
+  .comparison-table__badge { display: inline-block; font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.25rem 0.625rem; background: var(--color-accent); color: white; border-radius: 20px; margin-bottom: 0.5rem; }
+  .comparison-table__col-name { display: block; font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; line-height: 1.2; margin-bottom: 0.375rem; }
+  .comparison-table__col-price { display: block; font-size: 0.9375rem; opacity: 0.7; }
+  .comparison-table__row td { padding: 1rem 1.25rem; border-bottom: 1px solid var(--color-border); text-align: center; vertical-align: middle; font-size: 0.9375rem; }
+  .comparison-table__row:last-child td { border-bottom: none; }
+  .comparison-table__row--even td { background: var(--color-surface); }
+  .comparison-table__feature-name { text-align: left !important; font-weight: 500; color: var(--color-text); display: flex; align-items: center; gap: 0.5rem; }
+  .comparison-table__col--highlighted { background: rgba(196, 151, 74, 0.05); }
+  thead .comparison-table__col--highlighted { background: var(--color-primary); }
+  .comparison-table__check { display: flex; justify-content: center; }
+  .comparison-table__dash { color: var(--color-text-muted); font-size: 1.25rem; }
+  .comparison-table__text { font-size: 0.875rem; color: var(--color-text-muted); }
+  .comparison-table__tooltip-wrap { position: relative; display: inline-flex; }
+  .comparison-table__tooltip-trigger { display: inline-flex; align-items: center; background: none; border: none; cursor: pointer; color: var(--color-text-muted); padding: 0; }
+  .comparison-table__tooltip { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); background: var(--color-primary); color: white; font-size: 0.8125rem; font-weight: 400; padding: 0.5rem 0.75rem; border-radius: var(--border-radius); white-space: nowrap; z-index: 10; pointer-events: none; }
+</style>
+
+{% schema %}
+{
+  "name": "Comparison Table",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Compare Plans" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading" },
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#FFFFFF" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 20, "max": 120, "step": 4, "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 20, "max": 120, "step": 4, "default": 80 }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Column name", "default": "Starter" },
+        { "type": "text", "id": "price", "label": "Price / subtitle", "default": "$0 / month" },
+        { "type": "text", "id": "badge", "label": "Badge text" },
+        { "type": "checkbox", "id": "highlighted", "label": "Highlight column", "default": false },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Get Started" },
+        { "type": "url", "id": "cta_link", "label": "Button link" }
+      ]
+    },
+    {
+      "type": "feature",
+      "name": "Feature Row",
+      "settings": [
+        { "type": "text", "id": "name", "label": "Feature name", "default": "Feature name" },
+        { "type": "text", "id": "tooltip", "label": "Tooltip (optional)" },
+        { "type": "text", "id": "col_1_value", "label": "Column 1 value", "info": "Use 'yes', 'no', or any text" },
+        { "type": "text", "id": "col_2_value", "label": "Column 2 value" },
+        { "type": "text", "id": "col_3_value", "label": "Column 3 value" },
+        { "type": "text", "id": "col_4_value", "label": "Column 4 value" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Comparison Table",
+      "blocks": [
+        { "type": "column", "settings": { "name": "Basic", "price": "$29 / month" } },
+        { "type": "column", "settings": { "name": "Pro", "price": "$79 / month", "highlighted": true, "badge": "Most Popular" } },
+        { "type": "column", "settings": { "name": "Enterprise", "price": "$199 / month" } },
+        { "type": "feature", "settings": { "name": "Products", "col_1_value": "50", "col_2_value": "500", "col_3_value": "Unlimited" } },
+        { "type": "feature", "settings": { "name": "Free shipping", "col_1_value": "no", "col_2_value": "yes", "col_3_value": "yes" } },
+        { "type": "feature", "settings": { "name": "Priority support", "col_1_value": "no", "col_2_value": "no", "col_3_value": "yes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

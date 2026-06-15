@@ -1,0 +1,137 @@
+<div class="collection-banner" id="collection-banner-{{ section.id }}">
+  {%- if collection.image or section.settings.image != blank -%}
+    {%- liquid
+      assign banner_image = section.settings.image | default: collection.image
+    -%}
+    <div class="collection-banner__media">
+      <img
+        src="{{ banner_image | image_url: width: 1920 }}"
+        srcset="{{ banner_image | image_url: width: 1200 }} 1200w, {{ banner_image | image_url: width: 1920 }} 1920w"
+        sizes="100vw"
+        alt="{{ collection.title | escape }}"
+        loading="eager"
+        fetchpriority="high"
+        width="1920"
+        height="{{ 1920 | divided_by: banner_image.aspect_ratio | round }}"
+        class="collection-banner__img"
+      >
+      <div class="collection-banner__overlay" style="background: {{ section.settings.overlay_color }}; opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"></div>
+    </div>
+  {%- endif -%}
+
+  <div class="collection-banner__content page-width">
+    {% render 'breadcrumbs' %}
+    <h1 class="collection-banner__title{% unless collection.image or section.settings.image %} collection-banner__title--dark{% endunless %}">
+      {{ collection.title }}
+    </h1>
+    {%- if section.settings.show_description and collection.description != blank -%}
+      <div class="collection-banner__desc rte">
+        {{ collection.description | truncatewords: 30 }}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  .collection-banner {
+    position: relative;
+    min-height: {{ section.settings.min_height }}px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+
+  .collection-banner--no-image { min-height: auto; padding-top: 2rem; }
+
+  .collection-banner__media {
+    position: absolute;
+    inset: 0;
+  }
+
+  .collection-banner__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .collection-banner__overlay { position: absolute; inset: 0; }
+
+  .collection-banner__content {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 2.5rem;
+    padding-top: 6rem;
+    width: 100%;
+  }
+
+  .collection-banner__title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    margin: 0.5rem 0 0.75rem;
+  }
+
+  .collection-banner__title--dark { color: var(--color-primary); }
+
+  .collection-banner__desc {
+    color: rgba(255,255,255,0.8);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    max-width: 640px;
+    margin: 0;
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Collection Banner",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Banner Image (overrides collection image)"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay Color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay Opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Minimum Height",
+      "min": 200,
+      "max": 600,
+      "step": 50,
+      "unit": "px",
+      "default": 350
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "Show Collection Description",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Banner"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,538 @@
+<footer class="site-footer" id="site-footer" style="background: {{ section.settings.background_color }}; color: {{ section.settings.text_color }};">
+
+  {%- comment -%} Footer Top {%- endcomment -%}
+  {%- if section.settings.show_newsletter -%}
+    <div class="footer-newsletter" style="background: {{ section.settings.newsletter_bg }};">
+      <div class="page-width footer-newsletter__inner">
+        <div class="footer-newsletter__text">
+          {%- if section.settings.newsletter_heading != blank -%}
+            <h2 class="footer-newsletter__heading">{{ section.settings.newsletter_heading }}</h2>
+          {%- endif -%}
+          {%- if section.settings.newsletter_subheading != blank -%}
+            <p class="footer-newsletter__subheading">{{ section.settings.newsletter_subheading }}</p>
+          {%- endif -%}
+        </div>
+        <form
+          method="post"
+          action="/contact#footer-newsletter"
+          id="footer-newsletter-form"
+          accept-charset="UTF-8"
+          class="footer-newsletter__form"
+          x-data="{ submitted: false, loading: false }"
+          @submit.prevent="
+            loading = true;
+            fetch($el.action, { method: 'POST', body: new FormData($el) })
+              .then(r => { if (r.ok) submitted = true })
+              .finally(() => loading = false)
+          "
+        >
+          <input type="hidden" name="form_type" value="customer">
+          <input type="hidden" name="utf8" value="✓">
+          <input type="hidden" name="contact[tags]" value="newsletter">
+
+          <div class="footer-newsletter__input-wrap" x-show="!submitted">
+            <input
+              type="email"
+              name="contact[email]"
+              placeholder="{{ section.settings.newsletter_placeholder | default: 'Enter your email' }}"
+              required
+              class="input footer-newsletter__input"
+              aria-label="{{ 'newsletter.placeholder' | t }}"
+            >
+            <button type="submit" class="btn btn-primary" :disabled="loading">
+              <span x-show="!loading">{{ section.settings.newsletter_button | default: 'Subscribe' }}</span>
+              <span x-show="loading" class="spinner" style="width:16px;height:16px;border-width:2px;border-top-color:white;"></span>
+            </button>
+          </div>
+
+          <p x-show="submitted" class="footer-newsletter__success" style="display:none;">
+            ✓ {{ section.settings.newsletter_success | default: "You're subscribed!" }}
+          </p>
+        </form>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} Footer Main {%- endcomment -%}
+  <div class="page-width footer-main">
+    <div class="footer-grid">
+
+      {%- comment -%} Brand Column {%- endcomment -%}
+      <div class="footer-brand">
+        {%- if section.settings.logo != blank -%}
+          <a href="{{ routes.root_url }}" class="footer-brand__logo-link">
+            <img
+              src="{{ section.settings.logo | image_url: width: 240 }}"
+              alt="{{ shop.name }}"
+              width="{{ section.settings.logo_width }}"
+              loading="lazy"
+            >
+          </a>
+        {%- else -%}
+          <a href="{{ routes.root_url }}" class="footer-brand__name">{{ shop.name }}</a>
+        {%- endif -%}
+
+        {%- if section.settings.brand_description != blank -%}
+          <p class="footer-brand__desc">{{ section.settings.brand_description }}</p>
+        {%- endif -%}
+
+        {%- comment -%} Social Links {%- endcomment -%}
+        <div class="footer-social">
+          {%- if settings.social_instagram != blank -%}
+            <a href="{{ settings.social_instagram }}" class="footer-social__link" aria-label="Instagram" rel="noopener" target="_blank">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if settings.social_facebook != blank -%}
+            <a href="{{ settings.social_facebook }}" class="footer-social__link" aria-label="Facebook" rel="noopener" target="_blank">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if settings.social_twitter != blank -%}
+            <a href="{{ settings.social_twitter }}" class="footer-social__link" aria-label="Twitter" rel="noopener" target="_blank">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if settings.social_pinterest != blank -%}
+            <a href="{{ settings.social_pinterest }}" class="footer-social__link" aria-label="Pinterest" rel="noopener" target="_blank">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="17" y2="22"/><path d="M17.34 15a7 7 0 1 0-12.01-6.6C5.33 9.91 6.26 12 8 12c1.82 0 2.95-1.58 2.95-3.43 0-2.23-1.58-4.07-3.95-4.07"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if settings.social_youtube != blank -%}
+            <a href="{{ settings.social_youtube }}" class="footer-social__link" aria-label="YouTube" rel="noopener" target="_blank">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><polygon points="10 15 15 12 10 9 10 15"/></svg>
+            </a>
+          {%- endif -%}
+          {%- if settings.social_tiktok != blank -%}
+            <a href="{{ settings.social_tiktok }}" class="footer-social__link" aria-label="TikTok" rel="noopener" target="_blank">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- comment -%} Nav Columns from Blocks {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'link_column' -%}
+          <div class="footer-nav-col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="footer-nav-col__heading">{{ block.settings.heading }}</h3>
+            {%- endif -%}
+            {%- if block.settings.menu != blank -%}
+              <ul class="footer-nav-col__list" role="list">
+                {%- for link in linklists[block.settings.menu].links -%}
+                  <li>
+                    <a href="{{ link.url }}" class="footer-nav-col__link">{{ link.title }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+        {%- elsif block.type == 'contact_column' -%}
+          <div class="footer-nav-col" {{ block.shopify_attributes }}>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="footer-nav-col__heading">{{ block.settings.heading }}</h3>
+            {%- endif -%}
+            <div class="footer-contact">
+              {%- if block.settings.email != blank -%}
+                <a href="mailto:{{ block.settings.email }}" class="footer-contact__item">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  {{ block.settings.email }}
+                </a>
+              {%- endif -%}
+              {%- if block.settings.phone != blank -%}
+                <a href="tel:{{ block.settings.phone | remove: ' ' | remove: '-' | remove: '(' | remove: ')' }}" class="footer-contact__item">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.41 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.5a16 16 0 0 0 6 6l.86-.86a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  {{ block.settings.phone }}
+                </a>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <div class="footer-contact__text">{{ block.settings.text }}</div>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+    </div>
+  </div>
+
+  {%- comment -%} Footer Bottom {%- endcomment -%}
+  <div class="footer-bottom" style="border-top: 1px solid {{ section.settings.border_color }};">
+    <div class="page-width footer-bottom__inner">
+      {%- assign copyright_year = 'now' | date: '%Y' -%}
+      <p class="footer-bottom__copy">
+        {{ 'sections.footer.copyright' | t: year: copyright_year, shop: shop.name }}
+        {%- if section.settings.copyright_text != blank -%} · {{ section.settings.copyright_text }}{%- endif -%}
+      </p>
+
+      {%- if section.settings.show_payment_icons -%}
+        <div class="footer-payment">
+          {%- for type in shop.enabled_payment_types -%}
+            {{ type | payment_type_svg_tag: class: 'footer-payment__icon' }}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.policy_menu != blank -%}
+        <nav class="footer-policy" aria-label="Legal">
+          <ul role="list">
+            {%- for link in linklists[section.settings.policy_menu].links -%}
+              <li><a href="{{ link.url }}" class="footer-policy__link">{{ link.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </div>
+  </div>
+
+</footer>
+
+<style>
+  .site-footer { padding-top: 0; }
+
+  /* Newsletter Strip */
+  .footer-newsletter {
+    padding: 3rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .footer-newsletter__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-newsletter__heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+    font-weight: 300;
+    color: inherit;
+    margin: 0;
+  }
+
+  .footer-newsletter__subheading { font-size: 0.9375rem; color: var(--color-text-muted); margin: 0.375rem 0 0; }
+
+  .footer-newsletter__form { flex-shrink: 0; }
+
+  .footer-newsletter__input-wrap {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .footer-newsletter__input { min-width: 240px; height: 48px; }
+
+  .footer-newsletter__success {
+    color: var(--color-accent);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  /* Main Grid */
+  .footer-main { padding: 4rem 0 3rem; }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .footer-grid { grid-template-columns: 1.5fr repeat(auto-fill, minmax(140px, 1fr)); gap: 3rem 2.5rem; }
+  }
+
+  @media (min-width: 1024px) {
+    .footer-grid { gap: 4rem 3rem; }
+  }
+
+  /* Brand */
+  .footer-brand { grid-column: 1 / -1; }
+
+  @media (min-width: 768px) { .footer-brand { grid-column: auto; } }
+
+  .footer-brand__logo-link { display: block; margin-bottom: 1.25rem; }
+  .footer-brand__logo-link img { width: {{ section.settings.logo_width }}px; height: auto; }
+
+  .footer-brand__name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: none;
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  .footer-brand__desc { font-size: 0.9375rem; color: var(--color-text-muted); line-height: 1.7; max-width: 280px; margin-bottom: 1.5rem; }
+
+  /* Social */
+  .footer-social { display: flex; gap: 0.625rem; }
+
+  .footer-social__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--color-surface);
+    border-radius: 50%;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: all var(--transition-base);
+  }
+
+  .footer-social__link:hover {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  /* Nav Columns */
+  .footer-nav-col__heading {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: inherit;
+    margin-bottom: 1.25rem;
+    opacity: 0.9;
+  }
+
+  .footer-nav-col__list { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .footer-nav-col__link {
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .footer-nav-col__link:hover { color: inherit; }
+
+  /* Contact */
+  .footer-contact { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .footer-contact__item {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .footer-contact__item:hover { color: inherit; }
+  .footer-contact__text { font-size: 0.875rem; color: var(--color-text-muted); line-height: 1.6; }
+
+  /* Bottom */
+  .footer-bottom { padding: 1.5rem 0; }
+
+  .footer-bottom__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .footer-bottom__copy { font-size: 0.8125rem; color: var(--color-text-muted); margin: 0; }
+
+  .footer-payment { display: flex; flex-wrap: wrap; gap: 0.375rem; align-items: center; }
+  .footer-payment__icon { height: 24px; width: auto; border-radius: 3px; }
+
+  .footer-policy ul { display: flex; flex-wrap: wrap; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+
+  .footer-policy__link {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color var(--transition-fast);
+  }
+
+  .footer-policy__link:hover { color: var(--color-primary); }
+</style>
+
+{% schema %}
+{
+  "name": "Footer",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#0A0A0A"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Border Color",
+      "default": "#222222"
+    },
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Footer Logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "label": "Logo Width",
+      "min": 60,
+      "max": 240,
+      "step": 10,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "text",
+      "id": "brand_description",
+      "label": "Brand Description"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show Newsletter",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "newsletter_bg",
+      "label": "Newsletter Background",
+      "default": "#141414"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_heading",
+      "label": "Newsletter Heading",
+      "default": "Stay in the loop"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_subheading",
+      "label": "Newsletter Subheading"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_placeholder",
+      "label": "Email Placeholder",
+      "default": "Enter your email"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_button",
+      "label": "Button Label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_success",
+      "label": "Success Message",
+      "default": "You're subscribed!"
+    },
+    {
+      "type": "header",
+      "content": "Bottom Bar"
+    },
+    {
+      "type": "text",
+      "id": "copyright_text",
+      "label": "Extra Copyright Text",
+      "info": "Appended to the automatic copyright notice"
+    },
+    {
+      "type": "link_list",
+      "id": "policy_menu",
+      "label": "Policy Menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_payment_icons",
+      "label": "Show Payment Icons",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_column",
+      "name": "Link Column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Company"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    },
+    {
+      "type": "contact_column",
+      "name": "Contact Column",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Contact"
+        },
+        {
+          "type": "text",
+          "id": "email",
+          "label": "Email"
+        },
+        {
+          "type": "text",
+          "id": "phone",
+          "label": "Phone"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Additional Text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        {
+          "type": "link_column",
+          "settings": { "heading": "Shop" }
+        },
+        {
+          "type": "link_column",
+          "settings": { "heading": "Company" }
+        },
+        {
+          "type": "link_column",
+          "settings": { "heading": "Support" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

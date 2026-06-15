@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main_blog": {
+      "type": "main-blog",
+      "settings": {
+        "columns": 3,
+        "show_date": true,
+        "show_author": false,
+        "show_tags": true,
+        "show_excerpt": true,
+        "image_ratio": "landscape",
+        "posts_per_page": 9
+      }
+    }
+  },
+  "order": ["main_blog"]
+}

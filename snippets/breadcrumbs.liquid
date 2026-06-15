@@ -1,0 +1,115 @@
+{%- unless template == 'index' -%}
+  <nav class="breadcrumbs" aria-label="Breadcrumbs">
+    <ol class="breadcrumbs__list" itemscope itemtype="https://schema.org/BreadcrumbList">
+      <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a href="{{ routes.root_url }}" class="breadcrumbs__link" itemprop="item">
+          <span itemprop="name">{{ 'general.breadcrumbs.home' | t }}</span>
+        </a>
+        <meta itemprop="position" content="1">
+      </li>
+
+      {%- if template == 'product' -%}
+        {%- if collection != blank -%}
+          <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <a href="{{ collection.url }}" class="breadcrumbs__link" itemprop="item">
+              <span itemprop="name">{{ collection.title }}</span>
+            </a>
+            <meta itemprop="position" content="2">
+          </li>
+          <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumbs__current" itemprop="name">{{ product.title }}</span>
+            <meta itemprop="position" content="3">
+          </li>
+        {%- else -%}
+          <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+            <span class="breadcrumbs__current" itemprop="name">{{ product.title }}</span>
+            <meta itemprop="position" content="2">
+          </li>
+        {%- endif -%}
+
+      {%- elsif template == 'collection' -%}
+        <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="breadcrumbs__current" itemprop="name">{{ collection.title }}</span>
+          <meta itemprop="position" content="2">
+        </li>
+
+      {%- elsif template == 'page' -%}
+        <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="breadcrumbs__current" itemprop="name">{{ page.title }}</span>
+          <meta itemprop="position" content="2">
+        </li>
+
+      {%- elsif template == 'blog' -%}
+        <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="breadcrumbs__current" itemprop="name">{{ blog.title }}</span>
+          <meta itemprop="position" content="2">
+        </li>
+
+      {%- elsif template == 'article' -%}
+        <li class="breadcrumbs__item" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <a href="{{ blog.url }}" class="breadcrumbs__link" itemprop="item">
+            <span itemprop="name">{{ blog.title }}</span>
+          </a>
+          <meta itemprop="position" content="2">
+        </li>
+        <li class="breadcrumbs__item breadcrumbs__item--current" itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+          <span class="breadcrumbs__current" itemprop="name">{{ article.title }}</span>
+          <meta itemprop="position" content="3">
+        </li>
+
+      {%- elsif template == 'cart' -%}
+        <li class="breadcrumbs__item breadcrumbs__item--current">
+          <span class="breadcrumbs__current">{{ 'cart.general.title' | t }}</span>
+        </li>
+
+      {%- elsif template.name == 'customers/account' -%}
+        <li class="breadcrumbs__item breadcrumbs__item--current">
+          <span class="breadcrumbs__current">{{ 'customer.account.title' | t }}</span>
+        </li>
+
+      {%- else -%}
+        <li class="breadcrumbs__item breadcrumbs__item--current">
+          <span class="breadcrumbs__current">{{ page_title }}</span>
+        </li>
+      {%- endif -%}
+    </ol>
+  </nav>
+
+  <style>
+    .breadcrumbs { margin-bottom: 1rem; }
+
+    .breadcrumbs__list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .breadcrumbs__item {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.8125rem;
+      color: var(--color-text-muted);
+    }
+
+    .breadcrumbs__item:not(:last-child)::after {
+      content: '/';
+      opacity: 0.5;
+      margin-left: 0.25rem;
+    }
+
+    .breadcrumbs__link {
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: color var(--transition-fast);
+    }
+
+    .breadcrumbs__link:hover { color: var(--color-primary); }
+
+    .breadcrumbs__current { color: var(--color-text); font-weight: 500; }
+  </style>
+{%- endunless -%}

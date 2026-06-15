@@ -1,0 +1,40 @@
+<section class="main-page section">
+  <div class="page-width">
+    <div class="main-page__inner">
+      <header class="main-page__header animate-on-scroll">
+        {% render 'breadcrumbs' %}
+        <h1 class="main-page__title">{{ page.title }}</h1>
+      </header>
+      {%- if page.content != blank -%}
+        <div class="main-page__content rte animate-on-scroll delay-200">
+          {{ page.content }}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  .main-page__inner { max-width: 800px; }
+  .main-page__title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+  }
+  .main-page__content { font-size: 1.0625rem; line-height: 1.8; }
+  .main-page__content p { color: var(--color-text-muted); margin-bottom: 1.25em; }
+  .main-page__content h2, .main-page__content h3 { margin: 2em 0 0.75em; }
+  .main-page__content a { color: var(--color-accent); text-decoration: underline; }
+  .main-page__content img { border-radius: var(--border-radius); max-width: 100%; }
+</style>
+
+{% schema %}
+{
+  "name": "Page",
+  "tag": "section",
+  "settings": [],
+  "presets": [{ "name": "Page" }]
+}
+{% endschema %}

@@ -1,0 +1,371 @@
+<section
+  class="multi-column section"
+  id="multi-column-{{ section.id }}"
+  style="background: {{ section.settings.background_color }};"
+>
+  <div class="page-width">
+
+    {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
+      <div class="section-header {% if section.settings.header_align == 'center' %}section-header--center{% endif %} animate-on-scroll">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-header__desc">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div
+      class="multi-column__grid"
+      style="
+        --columns: {{ section.settings.columns_desktop }};
+        --columns-mobile: {{ section.settings.columns_mobile }};
+        gap: {{ section.settings.column_gap }}px {{ section.settings.column_gap }}px;
+      "
+    >
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'column' -%}
+          <div
+            class="multi-column__item multi-column__item--{{ section.settings.content_align }} animate-on-scroll delay-{{ forloop.index | modulo: 5 | times: 100 }}"
+            style="background: {{ block.settings.background }}; padding: {{ section.settings.item_padding }}px; border-radius: var(--border-radius);"
+            {{ block.shopify_attributes }}
+          >
+
+            {%- if block.settings.image != blank -%}
+              <div class="multi-column__image" style="border-radius: {{ block.settings.image_radius }}px; overflow: hidden;">
+                <img
+                  src="{{ block.settings.image | image_url: width: 600 }}"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                  style="width: 100%; aspect-ratio: {{ section.settings.image_aspect_ratio }};"
+                  class="multi-column__img"
+                >
+              </div>
+            {%- elsif block.settings.icon != blank -%}
+              <div
+                class="multi-column__icon"
+                style="
+                  background: {{ block.settings.icon_bg }};
+                  color: {{ block.settings.icon_color }};
+                  width: {{ section.settings.icon_size }}px;
+                  height: {{ section.settings.icon_size }}px;
+                  border-radius: {{ section.settings.icon_border_radius }}px;
+                "
+              >
+                {{ block.settings.icon }}
+              </div>
+            {%- endif -%}
+
+            <div class="multi-column__text">
+              {%- if block.settings.eyebrow != blank -%}
+                <span class="eyebrow" style="margin-bottom: 0.5rem;">{{ block.settings.eyebrow }}</span>
+              {%- endif -%}
+              {%- if block.settings.heading != blank -%}
+                <h3 class="multi-column__heading" style="color: {{ block.settings.heading_color }};">{{ block.settings.heading }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <div class="multi-column__desc rte" style="color: {{ block.settings.text_color }};">{{ block.settings.text }}</div>
+              {%- endif -%}
+              {%- if block.settings.button_label != blank -%}
+                <a href="{{ block.settings.button_link | default: '#' }}" class="btn btn-{{ block.settings.button_style }}" style="margin-top: 1.25rem;">
+                  {{ block.settings.button_label }}
+                </a>
+              {%- endif -%}
+            </div>
+
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .multi-column { padding-top: var(--section-spacing); padding-bottom: var(--section-spacing); }
+
+  .multi-column__grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns-mobile, 1), 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .multi-column__grid { grid-template-columns: repeat(min(var(--columns), 2), 1fr); }
+  }
+
+  @media (min-width: 1024px) {
+    .multi-column__grid { grid-template-columns: repeat(var(--columns), 1fr); }
+  }
+
+  .multi-column__item {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .multi-column__item--center { align-items: center; text-align: center; }
+  .multi-column__item--left { align-items: flex-start; text-align: left; }
+  .multi-column__item--right { align-items: flex-end; text-align: right; }
+
+  .multi-column__image { overflow: hidden; width: 100%; }
+
+  .multi-column__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--transition-slower);
+  }
+
+  .multi-column__item:hover .multi-column__img { transform: scale(1.04); }
+
+  .multi-column__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    flex-shrink: 0;
+  }
+
+  .multi-column__heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+
+  .multi-column__desc { font-size: 1rem; color: var(--color-text-muted); line-height: 1.7; }
+  .multi-column__desc p { color: inherit; margin-bottom: 0.5em; }
+  .multi-column__desc p:last-child { margin-bottom: 0; }
+
+  .multi-column__text { display: flex; flex-direction: column; gap: 0.625rem; flex: 1; }
+</style>
+
+{% schema %}
+{
+  "name": "Multi-Column",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "select",
+      "id": "header_align",
+      "label": "Header Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns (Desktop)",
+      "min": 2,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "Columns (Mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column Gap",
+      "min": 16,
+      "max": 64,
+      "step": 8,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "item_padding",
+      "label": "Item Padding",
+      "min": 0,
+      "max": 48,
+      "step": 8,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "content_align",
+      "label": "Content Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "image_aspect_ratio",
+      "label": "Image Aspect Ratio",
+      "default": "4/3",
+      "info": "Examples: 1, 4/3, 3/4, 16/9"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon Size",
+      "min": 40,
+      "max": 96,
+      "step": 8,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "icon_border_radius",
+      "label": "Icon Border Radius",
+      "min": 0,
+      "max": 48,
+      "step": 4,
+      "unit": "px",
+      "default": 12
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        {
+          "type": "color",
+          "id": "background",
+          "label": "Background",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "icon",
+          "label": "Icon (emoji, symbol, or HTML entity)",
+          "default": "◆"
+        },
+        {
+          "type": "color",
+          "id": "icon_color",
+          "label": "Icon Color",
+          "default": "#C4974A"
+        },
+        {
+          "type": "color",
+          "id": "icon_bg",
+          "label": "Icon Background",
+          "default": "#F5F4F0"
+        },
+        {
+          "type": "range",
+          "id": "image_radius",
+          "label": "Image Border Radius",
+          "min": 0,
+          "max": 24,
+          "step": 2,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Column Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Describe your product or feature here with compelling copy that speaks to your audience.</p>"
+        },
+        {
+          "type": "color",
+          "id": "heading_color",
+          "label": "Heading Color",
+          "default": "#0A0A0A"
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "default": "#6B6B6B"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button Label"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button Link"
+        },
+        {
+          "type": "select",
+          "id": "button_style",
+          "label": "Button Style",
+          "options": [
+            { "value": "primary", "label": "Primary" },
+            { "value": "outline", "label": "Outline" },
+            { "value": "ghost", "label": "Ghost" }
+          ],
+          "default": "ghost"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Multi-Column",
+      "blocks": [
+        { "type": "column", "settings": { "heading": "Premium Materials", "icon": "◆" } },
+        { "type": "column", "settings": { "heading": "Expert Craftsmanship", "icon": "◈" } },
+        { "type": "column", "settings": { "heading": "Lifetime Guarantee", "icon": "◉" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

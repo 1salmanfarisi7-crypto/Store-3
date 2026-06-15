@@ -1,0 +1,327 @@
+<section
+  class="rich-text section"
+  id="rich-text-{{ section.id }}"
+  style="background: {{ section.settings.background_color }};"
+>
+  <div class="page-width">
+    <div class="rich-text__wrapper rich-text__wrapper--{{ section.settings.width }} rich-text__wrapper--{{ section.settings.align }}">
+
+      {%- if section.blocks.size > 0 -%}
+        {%- for block in section.blocks -%}
+          {%- case block.type -%}
+
+            {%- when 'eyebrow' -%}
+              <span class="eyebrow animate-on-scroll" style="color: {{ block.settings.color }};" {{ block.shopify_attributes }}>
+                {{ block.settings.text }}
+              </span>
+
+            {%- when 'heading' -%}
+              <{{ block.settings.heading_tag }} class="rich-text__heading animate-on-scroll delay-100" style="font-size: {{ block.settings.font_size }}px; color: {{ block.settings.color }};" {{ block.shopify_attributes }}>
+                {{ block.settings.text }}
+              </{{ block.settings.heading_tag }}>
+
+            {%- when 'text' -%}
+              <div class="rich-text__text rte animate-on-scroll delay-200" style="font-size: {{ block.settings.font_size }}px;" {{ block.shopify_attributes }}>
+                {{ block.settings.text }}
+              </div>
+
+            {%- when 'divider' -%}
+              <div class="rich-text__divider animate-on-scroll" {{ block.shopify_attributes }}>
+                {%- if block.settings.style == 'line' -%}
+                  <hr class="divider" style="width: {{ block.settings.width }}px; border-color: {{ block.settings.color }}; border-top-width: {{ block.settings.thickness }}px;">
+                {%- elsif block.settings.style == 'dots' -%}
+                  <div class="rich-text__dots" style="color: {{ block.settings.color }};">
+                    <span>✦</span><span>✦</span><span>✦</span>
+                  </div>
+                {%- endif -%}
+              </div>
+
+            {%- when 'buttons' -%}
+              <div class="rich-text__buttons animate-on-scroll delay-300" {{ block.shopify_attributes }}>
+                {%- if block.settings.button_primary_label != blank -%}
+                  <a href="{{ block.settings.button_primary_link | default: '#' }}" class="btn btn-primary btn-lg">
+                    {{ block.settings.button_primary_label }}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.button_secondary_label != blank -%}
+                  <a href="{{ block.settings.button_secondary_link | default: '#' }}" class="btn btn-outline btn-lg">
+                    {{ block.settings.button_secondary_label }}
+                  </a>
+                {%- endif -%}
+              </div>
+
+          {%- endcase -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- comment -%} Default content {%- endcomment -%}
+        <h2 class="rich-text__heading animate-on-scroll">Some People Wait for Change.</h2>
+        <p class="animate-on-scroll delay-200">Others create it. We believe in building a future without compromise, driven by quality, shaped by engineering, and made for those who move forward.</p>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .rich-text { padding-top: var(--section-spacing); padding-bottom: var(--section-spacing); }
+
+  .rich-text__wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .rich-text__wrapper--narrow { max-width: 600px; }
+  .rich-text__wrapper--medium { max-width: 800px; }
+  .rich-text__wrapper--wide { max-width: 1000px; }
+  .rich-text__wrapper--full { max-width: 100%; }
+
+  .rich-text__wrapper--left { margin-right: auto; }
+  .rich-text__wrapper--center { margin-left: auto; margin-right: auto; text-align: center; }
+  .rich-text__wrapper--right { margin-left: auto; text-align: right; }
+
+  .rich-text__heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.5rem, 5vw, 5rem);
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--color-primary);
+  }
+
+  .rich-text__text { color: var(--color-text-muted); font-size: 1.0625rem; line-height: 1.75; }
+  .rich-text__text p { color: inherit; margin-bottom: 1em; }
+  .rich-text__text p:last-child { margin-bottom: 0; }
+
+  .rich-text__divider { display: flex; justify-content: inherit; }
+  .rich-text__wrapper--center .rich-text__divider { justify-content: center; }
+
+  .rich-text__dots {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 1rem;
+    opacity: 0.4;
+  }
+
+  .rich-text__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .rich-text__wrapper--center .rich-text__buttons { justify-content: center; }
+  .rich-text__wrapper--right .rich-text__buttons { justify-content: flex-end; }
+</style>
+
+{% schema %}
+{
+  "name": "Rich Text",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Content Width",
+      "options": [
+        { "value": "narrow", "label": "Narrow" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "wide", "label": "Wide" },
+        { "value": "full", "label": "Full Width" }
+      ],
+      "default": "medium"
+    },
+    {
+      "type": "select",
+      "id": "align",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "eyebrow",
+      "name": "Eyebrow",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Our Story"
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Color",
+          "default": "#C4974A"
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "name": "Heading",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Heading",
+          "default": "Some people wait for change. Others create it."
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "Heading Tag",
+          "options": [
+            { "value": "h1", "label": "H1" },
+            { "value": "h2", "label": "H2" },
+            { "value": "h3", "label": "H3" }
+          ],
+          "default": "h2"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Font Size (px)",
+          "min": 24,
+          "max": 96,
+          "step": 4,
+          "unit": "px",
+          "default": 56
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Color",
+          "default": "#0A0A0A"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text",
+      "settings": [
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>We believe in building a future without compromise — driven by quality, shaped by engineering, and made for those who move forward.</p>"
+        },
+        {
+          "type": "range",
+          "id": "font_size",
+          "label": "Font Size",
+          "min": 14,
+          "max": 24,
+          "step": 1,
+          "unit": "px",
+          "default": 17
+        }
+      ]
+    },
+    {
+      "type": "divider",
+      "name": "Divider",
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "line", "label": "Line" },
+            { "value": "dots", "label": "Dots" }
+          ],
+          "default": "line"
+        },
+        {
+          "type": "range",
+          "id": "width",
+          "label": "Line Width",
+          "min": 40,
+          "max": 200,
+          "step": 10,
+          "unit": "px",
+          "default": 80
+        },
+        {
+          "type": "range",
+          "id": "thickness",
+          "label": "Line Thickness",
+          "min": 1,
+          "max": 4,
+          "step": 1,
+          "unit": "px",
+          "default": 1
+        },
+        {
+          "type": "color",
+          "id": "color",
+          "label": "Color",
+          "default": "#C4974A"
+        }
+      ]
+    },
+    {
+      "type": "buttons",
+      "name": "Buttons",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "button_primary_label",
+          "label": "Primary Button"
+        },
+        {
+          "type": "url",
+          "id": "button_primary_link",
+          "label": "Primary Button Link"
+        },
+        {
+          "type": "text",
+          "id": "button_secondary_label",
+          "label": "Secondary Button"
+        },
+        {
+          "type": "url",
+          "id": "button_secondary_link",
+          "label": "Secondary Button Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Rich Text",
+      "blocks": [
+        {
+          "type": "eyebrow",
+          "settings": { "text": "Our Philosophy" }
+        },
+        {
+          "type": "heading",
+          "settings": { "text": "Some people wait for change. Others create it." }
+        },
+        {
+          "type": "text",
+          "settings": {}
+        },
+        {
+          "type": "buttons",
+          "settings": {
+            "button_primary_label": "Learn More"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

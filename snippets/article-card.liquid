@@ -1,0 +1,70 @@
+{%- liquid
+  assign ratio_css = '3/2'
+  if image_ratio == 'square'
+    assign ratio_css = '1'
+  elsif image_ratio == 'portrait'
+    assign ratio_css = '3/4'
+  endif
+-%}
+
+<article class="article-card" itemscope itemtype="https://schema.org/BlogPosting">
+  {%- if article.image != blank -%}
+    <div class="article-card__media" style="aspect-ratio: {{ ratio_css }};">
+      <a href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+        <img
+          src="{{ article.image | image_url: width: 800 }}"
+          srcset="
+            {{ article.image | image_url: width: 400 }} 400w,
+            {{ article.image | image_url: width: 600 }} 600w,
+            {{ article.image | image_url: width: 800 }} 800w
+          "
+          sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+          alt="{{ article.image.alt | default: article.title | escape }}"
+          loading="lazy"
+          width="{{ article.image.width }}"
+          height="{{ article.image.height }}"
+          itemprop="image"
+        >
+      </a>
+    </div>
+  {%- endif -%}
+
+  <div class="article-card__info">
+
+    {%- if show_tags and article.tags.size > 0 -%}
+      <div class="article-card__tags">
+        {%- for tag in article.tags limit: 2 -%}
+          <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="article-card__tag">{{ tag }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="article-card__meta">
+      {%- if show_date -%}
+        <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}" itemprop="datePublished">
+          {{ article.published_at | date: '%B %-d, %Y' }}
+        </time>
+      {%- endif -%}
+      {%- if show_author and show_date -%}
+        <span aria-hidden="true"> · </span>
+      {%- endif -%}
+      {%- if show_author -%}
+        <span itemprop="author">{{ article.author }}</span>
+      {%- endif -%}
+    </div>
+
+    <h3 class="article-card__title" itemprop="headline">
+      <a href="{{ article.url }}" itemprop="url">{{ article.title }}</a>
+    </h3>
+
+    {%- if show_excerpt and article.excerpt != blank -%}
+      <p class="article-card__excerpt" itemprop="description">
+        {{ article.excerpt | strip_html | truncatewords: 20 }}
+      </p>
+    {%- endif -%}
+
+    <a href="{{ article.url }}" class="article-card__link" aria-label="Read {{ article.title | escape }}">
+      {{ 'blog.general.read_more' | t }} →
+    </a>
+  </div>
+</article>

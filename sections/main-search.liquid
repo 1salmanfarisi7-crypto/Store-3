@@ -1,0 +1,116 @@
+{%- paginate search.results by 24 -%}
+<section class="main-search section">
+  <div class="page-width">
+
+    <div class="search-page__header animate-on-scroll">
+      <form action="{{ routes.search_url }}" method="get" role="search">
+        <input type="hidden" name="type" value="product">
+        <div class="search-page__form">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input
+            type="search"
+            name="q"
+            value="{{ search.terms | escape }}"
+            class="search-page__input"
+            placeholder="{{ 'general.search.placeholder' | t }}"
+            autocomplete="off"
+            aria-label="{{ 'general.search.placeholder' | t }}"
+          >
+          <button type="submit" class="btn btn-primary">{{ 'general.search.submit' | t }}</button>
+        </div>
+      </form>
+
+      {%- if search.performed -%}
+        {%- if search.results_count > 0 -%}
+          <p class="search-page__meta">
+            {{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %} for
+            <strong>"{{ search.terms }}"</strong>
+          </p>
+        {%- else -%}
+          <p class="search-page__meta">{{ 'general.search.no_results' | t: terms: search.terms }}</p>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    {%- if search.performed and search.results_count > 0 -%}
+      <div class="products-grid products-grid--{{ section.settings.columns_desktop }}-col">
+        {%- for result in search.results -%}
+          {%- if result.object_type == 'product' -%}
+            {% render 'product-card',
+              product: result,
+              show_quick_add: section.settings.show_quick_add,
+              image_ratio: section.settings.image_ratio,
+              index: forloop.index0
+            %}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if paginate.pages > 1 -%}
+        {% render 'pagination', paginate: paginate %}
+      {%- endif -%}
+    {%- endif -%}
+
+  </div>
+</section>
+{%- endpaginate -%}
+
+<style>
+  .search-page__header { margin-bottom: 3rem; }
+
+  .search-page__form {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 2px solid var(--color-primary);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .search-page__input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 1.5rem;
+    font-family: 'Cormorant Garamond', serif;
+    color: var(--color-text);
+    background: transparent;
+  }
+
+  .search-page__meta { color: var(--color-text-muted); }
+</style>
+
+{% schema %}
+{
+  "name": "Search Results",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns (Desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image Ratio",
+      "options": [
+        { "value": "portrait", "label": "Portrait" },
+        { "value": "square", "label": "Square" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show Quick Add",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "Search Results" }]
+}
+{% endschema %}

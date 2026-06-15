@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "main_search": {
+      "type": "main-search",
+      "settings": {
+        "columns_desktop": 3,
+        "image_ratio": "portrait",
+        "show_quick_add": true
+      }
+    }
+  },
+  "order": ["main_search"]
+}

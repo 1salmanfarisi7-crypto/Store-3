@@ -1,0 +1,234 @@
+{% layout none %}
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign featured_image = current_variant.featured_image | default: product.featured_image
+-%}
+
+<div class="quick-view-content" data-product-id="{{ product.id }}">
+  <div class="quick-view-grid">
+    <div class="quick-view-gallery">
+      <div class="quick-view-gallery__main swiper" id="qv-gallery-{{ product.id }}">
+        <div class="swiper-wrapper">
+          {%- for image in product.images -%}
+            <div class="swiper-slide">
+              <img src="{{ image | image_url: width: 800 }}"
+                alt="{{ image.alt | escape | default: product.title }}"
+                width="{{ image.width }}"
+                height="{{ image.height }}"
+                loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                class="quick-view-gallery__img">
+            </div>
+          {%- endfor -%}
+        </div>
+        <div class="swiper-button-prev quick-view-gallery__btn" aria-label="Previous image"></div>
+        <div class="swiper-button-next quick-view-gallery__btn" aria-label="Next image"></div>
+      </div>
+
+      {%- if product.images.size > 1 -%}
+        <div class="quick-view-gallery__thumbs swiper" id="qv-thumbs-{{ product.id }}">
+          <div class="swiper-wrapper">
+            {%- for image in product.images -%}
+              <div class="swiper-slide">
+                <img src="{{ image | image_url: width: 120 }}"
+                  alt="{{ image.alt | escape }}"
+                  width="120" height="120"
+                  loading="lazy"
+                  class="quick-view-gallery__thumb-img">
+              </div>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="quick-view-info"
+      x-data="quickViewProduct({{ product | json | escape }})"
+      x-init="init()">
+
+      {%- if product.vendor != blank -%}
+        <p class="quick-view-vendor">{{ product.vendor }}</p>
+      {%- endif -%}
+
+      <h2 class="quick-view-title">{{ product.title }}</h2>
+
+      <div class="quick-view-price" x-html="priceHtml">
+        {%- render 'price', product: product, use_variant: true -%}
+      </div>
+
+      {%- unless product.has_only_default_variant -%}
+        <div class="quick-view-options">
+          {%- for option in product.options_with_values -%}
+            <div class="quick-view-option">
+              <label class="quick-view-option__label">
+                {{ option.name }}: <span x-text="selectedOptions['{{ option.name }}']">{{ option.selected_value }}</span>
+              </label>
+              <div class="quick-view-option__values">
+                {%- for value in option.values -%}
+                  <button type="button"
+                    class="quick-view-option__btn {% if option.name == 'Color' or option.name == 'Colour' %}quick-view-option__btn--swatch{% endif %}"
+                    :class="{
+                      'is-selected': selectedOptions['{{ option.name }}'] === '{{ value | escape }}',
+                      'is-unavailable': !isOptionAvailable('{{ option.name | escape }}', '{{ value | escape }}')
+                    }"
+                    @click="selectOption('{{ option.name | escape }}', '{{ value | escape }}')"
+                    {% if option.name == 'Color' or option.name == 'Colour' %}
+                    style="background-color: {{ value | downcase | replace: ' ', '' }};"
+                    aria-label="{{ value }}"
+                    {% endif %}
+                    :aria-pressed="selectedOptions['{{ option.name }}'] === '{{ value | escape }}'">
+                    {% unless option.name == 'Color' or option.name == 'Colour' %}{{ value }}{% endunless %}
+                  </button>
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endunless -%}
+
+      <div class="quick-view-actions">
+        <div class="quick-view-qty">
+          <button type="button" @click="qty = Math.max(1, qty - 1)" aria-label="Decrease quantity">−</button>
+          <input type="number" x-model.number="qty" min="1" max="99" aria-label="Quantity">
+          <button type="button" @click="qty++" aria-label="Increase quantity">+</button>
+        </div>
+        <button type="button"
+          class="btn btn-primary btn-full"
+          :class="{ 'is-loading': loading }"
+          :disabled="!currentVariant || !currentVariant.available || loading"
+          @click="addToCart()">
+          <span x-show="!loading">
+            <span x-show="currentVariant && currentVariant.available">{{ 'products.product.add_to_cart' | t | default: 'Add to Cart' }}</span>
+            <span x-show="!currentVariant || !currentVariant.available">{{ 'products.product.sold_out' | t | default: 'Sold Out' }}</span>
+          </span>
+          <span x-show="loading" x-cloak>
+            <svg class="animate-spin" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+          </span>
+        </button>
+      </div>
+
+      {%- if product.description != blank -%}
+        <div class="quick-view-description">{{ product.description | truncate: 300 }}</div>
+      {%- endif -%}
+
+      <a href="{{ product.url }}" class="quick-view-full-link">
+        {{ 'products.product.view_full_details' | t | default: 'View full details' }}
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  function quickViewProduct(productData) {
+    return {
+      product: productData,
+      currentVariant: null,
+      selectedOptions: {},
+      qty: 1,
+      loading: false,
+      priceHtml: '',
+      init() {
+        this.product.options.forEach((opt, i) => {
+          this.selectedOptions[opt] = this.product.variants[0]?.options[i] || '';
+        });
+        this.updateVariant();
+        this.$nextTick(() => this.initSwiper());
+      },
+      initSwiper() {
+        if (typeof Swiper === 'undefined') { setTimeout(() => this.initSwiper(), 200); return; }
+        const pid = this.product.id;
+        let thumbs;
+        const thumbEl = document.getElementById(`qv-thumbs-${pid}`);
+        if (thumbEl) {
+          thumbs = new Swiper(`#qv-thumbs-${pid}`, {
+            slidesPerView: 'auto', spaceBetween: 8, watchSlidesProgress: true, freeMode: true,
+            direction: window.innerWidth >= 640 ? 'vertical' : 'horizontal'
+          });
+        }
+        new Swiper(`#qv-gallery-${pid}`, {
+          spaceBetween: 0, navigation: { prevEl: '.quick-view-gallery__btn.swiper-button-prev', nextEl: '.quick-view-gallery__btn.swiper-button-next' },
+          thumbs: thumbs ? { swiper: thumbs } : undefined
+        });
+      },
+      selectOption(name, value) {
+        this.selectedOptions[name] = value;
+        this.updateVariant();
+      },
+      updateVariant() {
+        const selected = this.product.variants.find(v =>
+          v.options.every((opt, i) => opt === this.selectedOptions[this.product.options[i]])
+        );
+        this.currentVariant = selected || null;
+        if (this.currentVariant) {
+          const price = window.LuminaryCart ? window.LuminaryCart.formatMoney(this.currentVariant.price) : `$${(this.currentVariant.price / 100).toFixed(2)}`;
+          if (this.currentVariant.compare_at_price > this.currentVariant.price) {
+            const compare = window.LuminaryCart ? window.LuminaryCart.formatMoney(this.currentVariant.compare_at_price) : `$${(this.currentVariant.compare_at_price / 100).toFixed(2)}`;
+            this.priceHtml = `<span class="price price--sale">${price}</span><s class="price price--compare">${compare}</s>`;
+          } else {
+            this.priceHtml = `<span class="price">${price}</span>`;
+          }
+        }
+      },
+      isOptionAvailable(name, value) {
+        return this.product.variants.some(v => {
+          const idx = this.product.options.indexOf(name);
+          if (idx < 0 || v.options[idx] !== value) return false;
+          const otherMatch = this.product.options.every((opt, i) => i === idx || !this.selectedOptions[opt] || v.options[i] === this.selectedOptions[opt]);
+          return otherMatch && v.available;
+        });
+      },
+      async addToCart() {
+        if (!this.currentVariant || !this.currentVariant.available || this.loading) return;
+        this.loading = true;
+        try {
+          await window.LuminaryCart.add(this.currentVariant.id, this.qty);
+          document.dispatchEvent(new CustomEvent('luminary:cart-updated', { detail: { variantId: this.currentVariant.id } }));
+          document.dispatchEvent(new CustomEvent('luminary:cart-refresh'));
+          document.dispatchEvent(new CustomEvent('luminary:open-cart'));
+          document.dispatchEvent(new CustomEvent('luminary:close-quick-view'));
+        } catch (e) {
+          console.error('Add to cart error:', e);
+        } finally {
+          this.loading = false;
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  .quick-view-content { padding: 2rem; }
+  .quick-view-grid { display: grid; gap: 2rem; }
+  @media (min-width: 640px) { .quick-view-grid { grid-template-columns: 1fr 1fr; } }
+  .quick-view-gallery { display: flex; flex-direction: row; gap: 0.75rem; }
+  .quick-view-gallery__main { flex: 1; border-radius: var(--border-radius); overflow: hidden; background: var(--color-surface); }
+  .quick-view-gallery__img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 3/4; display: block; }
+  .quick-view-gallery__btn { color: var(--color-text); background: white; width: 36px; height: 36px; border-radius: 50%; box-shadow: var(--shadow-md); }
+  .quick-view-gallery__btn::after { font-size: 14px; font-weight: 700; }
+  .quick-view-gallery__thumbs { width: 80px; flex-shrink: 0; }
+  .quick-view-gallery__thumbs .swiper-slide { width: 80px; height: 80px; border-radius: var(--border-radius); overflow: hidden; cursor: pointer; border: 2px solid transparent; opacity: 0.6; transition: all 0.2s; }
+  .quick-view-gallery__thumbs .swiper-slide-thumb-active { border-color: var(--color-primary); opacity: 1; }
+  .quick-view-gallery__thumb-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .quick-view-info { display: flex; flex-direction: column; gap: 1rem; }
+  .quick-view-vendor { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-text-muted); margin: 0; }
+  .quick-view-title { font-family: 'Cormorant Garamond', serif; font-size: 1.75rem; font-weight: 400; margin: 0; line-height: 1.2; }
+  .quick-view-price { display: flex; align-items: center; gap: 0.75rem; }
+  .quick-view-options { display: flex; flex-direction: column; gap: 1rem; }
+  .quick-view-option__label { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-text-muted); display: block; margin-bottom: 0.5rem; }
+  .quick-view-option__values { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .quick-view-option__btn { padding: 0.375rem 0.875rem; border: 1.5px solid var(--color-border); border-radius: var(--border-radius); font-size: 0.875rem; background: none; cursor: pointer; transition: all 0.15s; }
+  .quick-view-option__btn.is-selected { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-background); }
+  .quick-view-option__btn.is-unavailable { opacity: 0.35; text-decoration: line-through; }
+  .quick-view-option__btn--swatch { width: 32px; height: 32px; padding: 0; border-radius: 50%; }
+  .quick-view-option__btn--swatch.is-selected { box-shadow: 0 0 0 2px white, 0 0 0 4px var(--color-primary); }
+  .quick-view-actions { display: flex; gap: 0.75rem; align-items: stretch; }
+  .quick-view-qty { display: flex; align-items: center; border: 1.5px solid var(--color-border); border-radius: var(--border-radius); overflow: hidden; flex-shrink: 0; }
+  .quick-view-qty button { width: 36px; height: 48px; background: none; border: none; cursor: pointer; font-size: 1.125rem; color: var(--color-text); display: flex; align-items: center; justify-content: center; }
+  .quick-view-qty button:hover { background: var(--color-surface); }
+  .quick-view-qty input { width: 44px; text-align: center; border: none; background: none; font-size: 0.9375rem; color: var(--color-text); }
+  .quick-view-description { font-size: 0.9375rem; line-height: 1.7; color: var(--color-text-muted); border-top: 1px solid var(--color-border); padding-top: 1rem; }
+  .quick-view-full-link { display: inline-flex; align-items: center; gap: 0.375rem; font-size: 0.875rem; font-weight: 600; color: var(--color-text); text-decoration: none; }
+  .quick-view-full-link:hover { color: var(--color-accent); }
+  .quick-view-full-link svg { transition: transform 0.2s; }
+  .quick-view-full-link:hover svg { transform: translateX(3px); }
+</style>

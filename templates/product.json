@@ -1,0 +1,40 @@
+{
+  "sections": {
+    "main_product": {
+      "type": "main-product",
+      "blocks": {
+        "description": {
+          "type": "description",
+          "settings": {
+            "title": "Description"
+          }
+        },
+        "tab_shipping": {
+          "type": "tab",
+          "settings": {
+            "title": "Shipping & Returns",
+            "content": "<p>We offer free standard shipping on all orders over $75. Express shipping is available at checkout. Returns are accepted within 30 days of delivery — no questions asked.</p>"
+          }
+        },
+        "tab_care": {
+          "type": "tab",
+          "settings": {
+            "title": "Care Instructions",
+            "content": "<p>Please follow the care instructions provided with your product. Proper care will ensure your product maintains its quality for years to come.</p>"
+          }
+        }
+      },
+      "block_order": ["description", "tab_shipping", "tab_care"],
+      "settings": {
+        "show_vendor": true,
+        "show_quantity": true,
+        "show_dynamic_checkout": true,
+        "show_trust_badges": true,
+        "show_inventory": true,
+        "show_share": true,
+        "show_related": true
+      }
+    }
+  },
+  "order": ["main_product"]
+}

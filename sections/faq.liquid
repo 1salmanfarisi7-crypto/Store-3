@@ -1,0 +1,270 @@
+<section
+  class="faq section"
+  id="faq-{{ section.id }}"
+  style="background: {{ section.settings.background_color }};"
+>
+  <div class="page-width">
+    <div class="faq__grid faq__grid--{{ section.settings.layout }}">
+
+      {%- comment -%} Header {%- endcomment -%}
+      <div class="faq__header animate-on-scroll">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="eyebrow">{{ section.settings.eyebrow }}</span>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="faq__heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subheading != blank -%}
+          <p class="faq__subheading">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a href="{{ section.settings.button_link | default: '#' }}" class="btn btn-outline" style="margin-top: 1.5rem;">
+            {{ section.settings.button_label }}
+          </a>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Accordion {%- endcomment -%}
+      <div class="faq__items" x-data="{ openItem: {{ section.settings.open_first | json }} ? 0 : null }">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'faq_item' -%}
+            <div
+              class="faq__item animate-on-scroll delay-{{ forloop.index | modulo: 5 | times: 100 }}"
+              x-data="{ index: {{ forloop.index0 }} }"
+              {{ block.shopify_attributes }}
+            >
+              <button
+                class="faq__question"
+                @click="openItem = openItem === index ? null : index"
+                :aria-expanded="openItem === index"
+                :aria-controls="'faq-answer-{{ section.id }}-{{ forloop.index0 }}'"
+              >
+                <span class="faq__question-text">{{ block.settings.question }}</span>
+                <span class="faq__icon" aria-hidden="true">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    :style="openItem === index ? 'transform: rotate(45deg)' : ''"
+                    style="transition: transform 0.3s ease; flex-shrink: 0;"
+                  ><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </span>
+              </button>
+
+              <div
+                id="faq-answer-{{ section.id }}-{{ forloop.index0 }}"
+                class="faq__answer"
+                x-show="openItem === index"
+                x-transition:enter="transition ease-out duration-250"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100"
+                x-transition:leave-end="opacity-0"
+                style="display: none;"
+              >
+                <div class="faq__answer-inner rte">
+                  {{ block.settings.answer }}
+                </div>
+              </div>
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq { padding-top: var(--section-spacing); padding-bottom: var(--section-spacing); }
+
+  .faq__grid { display: grid; gap: 3rem; }
+
+  @media (min-width: 1024px) {
+    .faq__grid--side-by-side { grid-template-columns: 1fr 1.6fr; align-items: start; gap: 5rem; }
+    .faq__grid--stacked { grid-template-columns: 1fr; }
+    .faq__grid--stacked .faq__header { text-align: center; max-width: 640px; margin: 0 auto; }
+  }
+
+  .faq__heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    color: var(--color-primary);
+    margin-bottom: 1rem;
+  }
+
+  .faq__subheading {
+    font-size: 1.0625rem;
+    color: var(--color-text-muted);
+    line-height: 1.7;
+  }
+
+  /* Accordion Item */
+  .faq__item {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .faq__item:first-child { border-top: 1px solid var(--color-border); }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 1.375rem 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    gap: 1.5rem;
+    transition: color var(--transition-fast);
+  }
+
+  .faq__question:hover { color: var(--color-primary); }
+  .faq__question[aria-expanded="true"] { color: var(--color-primary); }
+
+  .faq__question-text {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    color: inherit;
+    line-height: 1.4;
+  }
+
+  .faq__icon { color: var(--color-accent); flex-shrink: 0; }
+
+  .faq__answer {
+    overflow: hidden;
+  }
+
+  .faq__answer-inner {
+    padding-bottom: 1.5rem;
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    line-height: 1.75;
+  }
+
+  .faq__answer-inner p { color: inherit; margin-bottom: 0.75em; }
+  .faq__answer-inner p:last-child { margin-bottom: 0; }
+  .faq__answer-inner a { color: var(--color-accent); text-decoration: underline; }
+</style>
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "textarea",
+      "id": "subheading",
+      "label": "Subheading"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button Link"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "side-by-side", "label": "Side by Side" },
+        { "value": "stacked", "label": "Stacked" }
+      ],
+      "default": "side-by-side"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Open First Item",
+      "default": true
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq_item",
+      "name": "FAQ Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "What makes your products different?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Our products are crafted using premium materials and time-tested techniques. Every detail is considered, from the materials we source to the final quality check before shipping to you.</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "What makes your products different?",
+            "answer": "<p>Our products are crafted using premium materials and time-tested techniques. Every detail is considered, from the materials we source to the final quality check before shipping to you.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "How long does shipping take?",
+            "answer": "<p>Standard shipping takes 3–5 business days. Express shipping is available at checkout for 1–2 business day delivery. International orders typically arrive within 7–14 business days.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "<p>We offer a 30-day hassle-free return policy. If you're not completely satisfied, contact our support team and we'll make it right.</p>"
+          }
+        },
+        {
+          "type": "faq_item",
+          "settings": {
+            "question": "Do you offer a warranty?",
+            "answer": "<p>Yes — all of our products come with a comprehensive 1-year warranty covering manufacturing defects. Premium members receive an extended 2-year warranty.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

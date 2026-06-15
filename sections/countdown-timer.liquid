@@ -1,0 +1,135 @@
+<div class="countdown-section section"
+  style="background-color: {{ section.settings.background_color }}; color: {{ section.settings.text_color }}; padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px;"
+  x-data="countdownTimer('{{ section.settings.end_date }}', '{{ section.settings.end_time }}')"
+  x-init="init()">
+  <div class="page-width">
+    <div class="countdown-inner">
+
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="countdown-eyebrow animate-on-scroll animate-fade-in">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h2 class="countdown-heading animate-on-scroll animate-fade-in delay-100">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <p class="countdown-description animate-on-scroll animate-fade-in delay-200">{{ section.settings.description }}</p>
+      {%- endif -%}
+
+      <div class="countdown-timer animate-on-scroll animate-fade-in delay-300" x-show="!expired">
+        <div class="countdown-unit">
+          <span class="countdown-value" x-text="days">00</span>
+          <span class="countdown-label">{{ 'countdown.days' | t | default: 'Days' }}</span>
+        </div>
+        <span class="countdown-separator">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-value" x-text="hours">00</span>
+          <span class="countdown-label">{{ 'countdown.hours' | t | default: 'Hours' }}</span>
+        </div>
+        <span class="countdown-separator">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-value" x-text="minutes">00</span>
+          <span class="countdown-label">{{ 'countdown.minutes' | t | default: 'Minutes' }}</span>
+        </div>
+        <span class="countdown-separator">:</span>
+        <div class="countdown-unit">
+          <span class="countdown-value" x-text="seconds">00</span>
+          <span class="countdown-label">{{ 'countdown.seconds' | t | default: 'Seconds' }}</span>
+        </div>
+      </div>
+
+      <div class="countdown-expired animate-on-scroll animate-fade-in" x-show="expired" x-cloak>
+        <p class="countdown-expired-text">{{ section.settings.expired_message | default: 'This offer has ended.' }}</p>
+      </div>
+
+      {%- if section.settings.button_label != blank and section.settings.button_link != blank -%}
+        <div class="countdown-actions animate-on-scroll animate-fade-in delay-400">
+          <a href="{{ section.settings.button_link }}"
+            class="btn {% if section.settings.button_style == 'secondary' %}btn-secondary{% elsif section.settings.button_style == 'outline' %}btn-outline{% else %}btn-primary{% endif %} btn-lg">
+            {{ section.settings.button_label }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<style>
+  .countdown-section { text-align: center; }
+  .countdown-inner { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
+  .countdown-eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; margin: 0; }
+  .countdown-heading { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 300; line-height: 1.1; margin: 0; }
+  .countdown-description { opacity: 0.75; font-size: 1.0625rem; line-height: 1.7; margin: 0; max-width: 500px; }
+  .countdown-timer { display: flex; align-items: center; gap: 1rem; }
+  .countdown-unit { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; min-width: 80px; }
+  .countdown-value { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem, 6vw, 4rem); font-weight: 600; line-height: 1; }
+  .countdown-label { font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; }
+  .countdown-separator { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 300; opacity: 0.4; line-height: 1; padding-bottom: 0.75rem; }
+  .countdown-expired-text { font-size: 1.25rem; opacity: 0.75; margin: 0; }
+  .countdown-actions { margin-top: 0.5rem; }
+  @media (max-width: 480px) {
+    .countdown-timer { gap: 0.5rem; }
+    .countdown-unit { min-width: 60px; }
+    .countdown-separator { font-size: 2rem; }
+  }
+</style>
+
+<script>
+  function countdownTimer(endDate, endTime) {
+    return {
+      days: '00', hours: '00', minutes: '00', seconds: '00',
+      expired: false,
+      interval: null,
+      init() {
+        if (!endDate) { this.expired = true; return; }
+        this.tick();
+        this.interval = setInterval(() => this.tick(), 1000);
+        this.$el.addEventListener('shopify:section:unload', () => clearInterval(this.interval));
+      },
+      tick() {
+        const target = new Date(`${endDate}T${endTime || '23:59:59'}`);
+        const diff = target - Date.now();
+        if (diff <= 0) {
+          this.expired = true;
+          clearInterval(this.interval);
+          return;
+        }
+        const totalSeconds = Math.floor(diff / 1000);
+        const d = Math.floor(totalSeconds / 86400);
+        const h = Math.floor((totalSeconds % 86400) / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        this.days = String(d).padStart(2, '0');
+        this.hours = String(h).padStart(2, '0');
+        this.minutes = String(m).padStart(2, '0');
+        this.seconds = String(s).padStart(2, '0');
+      }
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text", "default": "Limited Time Offer" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Sale Ends Soon" },
+    { "type": "textarea", "id": "description", "label": "Description", "default": "Don't miss out — shop our exclusive collection before time runs out." },
+    { "type": "text", "id": "end_date", "label": "End date (YYYY-MM-DD)", "info": "e.g. 2025-12-31" },
+    { "type": "text", "id": "end_time", "label": "End time (HH:MM:SS)", "default": "23:59:59", "info": "24-hour format" },
+    { "type": "text", "id": "expired_message", "label": "Expired message", "default": "This offer has ended." },
+    { "type": "header", "content": "Button" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Shop Now" },
+    { "type": "url", "id": "button_link", "label": "Button link" },
+    { "type": "select", "id": "button_style", "label": "Button style", "options": [{ "value": "primary", "label": "Primary" }, { "value": "secondary", "label": "Secondary" }, { "value": "outline", "label": "Outline" }], "default": "primary" },
+    { "type": "header", "content": "Design" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#0A0A0A" },
+    { "type": "color", "id": "text_color", "label": "Text color", "default": "#FFFFFF" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 20, "max": 120, "step": 4, "default": 80 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 20, "max": 120, "step": 4, "default": 80 }
+  ],
+  "presets": [{ "name": "Countdown Timer" }]
+}
+{% endschema %}

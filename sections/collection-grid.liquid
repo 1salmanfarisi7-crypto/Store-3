@@ -1,0 +1,194 @@
+{%- liquid
+  assign collection = collections[section.settings.collection]
+  assign products_to_show = section.settings.products_to_show | default: 8
+  assign columns = section.settings.columns | default: 4
+-%}
+
+<div class="collection-grid-section section"
+  style="padding: {{ section.settings.padding_top }}px 0 {{ section.settings.padding_bottom }}px; background: {{ section.settings.background_color }};">
+  <div class="page-width">
+    <div class="section-header animate-on-scroll animate-fade-in" style="text-align: {{ section.settings.heading_alignment }}; margin-bottom: 2.5rem;">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="section-eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="section-heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-subheading">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="collection-grid-tabs" role="tablist">
+        {%- for block in section.blocks -%}
+          {%- assign tab_collection = collections[block.settings.collection] -%}
+          {%- if tab_collection != blank -%}
+            <button type="button"
+              class="collection-grid-tab {% if forloop.first %}is-active{% endif %}"
+              role="tab"
+              :class="{ 'is-active': activeTab === {{ forloop.index0 }} }"
+              @click="setTab({{ forloop.index0 }}, '{{ block.settings.collection | escape }}')"
+              x-data
+              {{ block.shopify_attributes }}>
+              {{ block.settings.label | default: tab_collection.title }}
+            </button>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="collection-grid-wrap"
+      x-data="collectionGrid('{{ collection.handle }}')"
+      x-init="init()">
+
+      <div class="products-grid products-grid--{{ columns }}"
+        id="collection-grid-{{ section.id }}"
+        :class="{ 'is-loading': loading }">
+        {%- if collection != blank -%}
+          {%- for product in collection.products limit: products_to_show -%}
+            <div class="animate-on-scroll animate-fade-in delay-{{ forloop.index | times: 50 | at_most: 500 }}">
+              {%- render 'product-card',
+                product: product,
+                show_quick_add: section.settings.show_quick_add,
+                show_quick_view: section.settings.show_quick_view,
+                show_vendor: section.settings.show_vendor -%}
+            </div>
+          {%- endfor -%}
+        {%- elsif request.design_mode -%}
+          {%- for i in (1..columns) -%}
+            <div class="product-card" style="opacity: 0.4;">
+              <div style="background: var(--color-surface); aspect-ratio: 3/4; border-radius: var(--border-radius); margin-bottom: 1rem; display: flex; align-items: center; justify-content: center; color: var(--color-text-muted);">Product</div>
+              <div style="font-size: 1rem; margin-bottom: 0.5rem;">Sample Product</div>
+              <div style="color: var(--color-text-muted);">$99.00</div>
+            </div>
+          {%- endfor -%}
+        {%- else -%}
+          <div class="section-empty-state" style="grid-column: 1/-1;">
+            <p>{{ 'sections.featured_collection.empty' | t | default: 'Select a collection in the theme editor.' }}</p>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_view_all and collection != blank and collection.products_count > products_to_show -%}
+        <div class="collection-grid-footer animate-on-scroll animate-fade-in" style="text-align: center; margin-top: 3rem;">
+          <a href="{{ collection.url }}" class="btn btn-outline btn-lg">
+            {{ section.settings.view_all_label | default: 'View All' }}
+            {%- if section.settings.show_count -%}
+              <span style="opacity: 0.6; font-size: 0.875em; margin-left: 0.375rem;">({{ collection.products_count }})</span>
+            {%- endif -%}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<style>
+  .collection-grid-tabs { display: flex; gap: 0.25rem; flex-wrap: wrap; margin-bottom: 2rem; border-bottom: 1px solid var(--color-border); }
+  .collection-grid-tab { padding: 0.75rem 1.25rem; background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 0.9375rem; font-weight: 500; color: var(--color-text-muted); cursor: pointer; transition: all 0.2s; }
+  .collection-grid-tab.is-active, .collection-grid-tab[aria-selected="true"] { color: var(--color-primary); border-bottom-color: var(--color-primary); }
+  .collection-grid-tab:hover { color: var(--color-text); }
+  .collection-grid-wrap { position: relative; }
+  .collection-grid-wrap .is-loading { opacity: 0.5; pointer-events: none; transition: opacity 0.2s; }
+  .products-grid { display: grid; gap: 1.5rem; }
+  .products-grid--2 { grid-template-columns: repeat(2, 1fr); }
+  .products-grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .products-grid--4 { grid-template-columns: repeat(4, 1fr); }
+  .products-grid--5 { grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 1024px) {
+    .products-grid--4, .products-grid--5 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 768px) {
+    .products-grid--3, .products-grid--4, .products-grid--5 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 400px) {
+    .products-grid--2, .products-grid--3, .products-grid--4, .products-grid--5 { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  function collectionGrid(handle) {
+    return {
+      activeTab: 0,
+      loading: false,
+      currentHandle: handle,
+      init() {},
+      setTab(index, collectionHandle) {
+        this.activeTab = index;
+        this.loadCollection(collectionHandle);
+      },
+      async loadCollection(handle) {
+        if (handle === this.currentHandle) return;
+        this.loading = true;
+        this.currentHandle = handle;
+        try {
+          const limit = {{ products_to_show }};
+          const resp = await fetch(`/collections/${handle}/products.json?limit=${limit}`);
+          const data = await resp.json();
+          const grid = document.getElementById('collection-grid-{{ section.id }}');
+          if (!grid) return;
+          if (data.products.length === 0) {
+            grid.innerHTML = '<div class="section-empty-state" style="grid-column:1/-1;"><p>No products found.</p></div>';
+            return;
+          }
+          const cards = data.products.map(p => {
+            const img = p.images[0] ? `<img src="${p.images[0].src}" alt="${p.images[0].alt || p.title}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block;">` : '<div style="background:var(--color-surface);width:100%;height:100%;"></div>';
+            const price = window.LuminaryCart ? window.LuminaryCart.formatMoney(p.variants[0]?.price || 0) : `$${((p.variants[0]?.price || 0) / 100).toFixed(2)}`;
+            return `<div><div class="product-card"><div class="product-card__media"><a href="/products/${p.handle}" style="display:block;aspect-ratio:3/4;overflow:hidden;border-radius:var(--border-radius);background:var(--color-surface);">${img}</a></div><div class="product-card__info"><h3 class="product-card__title"><a href="/products/${p.handle}">${p.title}</a></h3><div class="product-card__price">${price}</div></div></div></div>`;
+          }).join('');
+          grid.innerHTML = cards;
+        } catch(e) {
+          console.error('Failed to load collection:', e);
+        } finally {
+          this.loading = false;
+        }
+      }
+    }
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Collection Grid",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Our Collection" },
+    { "type": "textarea", "id": "subheading", "label": "Subheading" },
+    { "type": "select", "id": "heading_alignment", "label": "Heading alignment", "options": [{ "value": "left", "label": "Left" }, { "value": "center", "label": "Center" }, { "value": "right", "label": "Right" }], "default": "center" },
+    { "type": "header", "content": "Collection" },
+    { "type": "collection", "id": "collection", "label": "Default collection" },
+    { "type": "range", "id": "products_to_show", "label": "Products to show", "min": 4, "max": 24, "step": 2, "default": 8 },
+    { "type": "header", "content": "Layout" },
+    { "type": "select", "id": "columns", "label": "Columns (desktop)", "options": [{ "value": "2", "label": "2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" }, { "value": "5", "label": "5" }], "default": "4" },
+    { "type": "header", "content": "Product Cards" },
+    { "type": "checkbox", "id": "show_quick_add", "label": "Show quick add", "default": true },
+    { "type": "checkbox", "id": "show_quick_view", "label": "Show quick view", "default": true },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
+    { "type": "header", "content": "View All Button" },
+    { "type": "checkbox", "id": "show_view_all", "label": "Show view all button", "default": true },
+    { "type": "text", "id": "view_all_label", "label": "Button label", "default": "View All" },
+    { "type": "checkbox", "id": "show_count", "label": "Show product count", "default": false },
+    { "type": "header", "content": "Section" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#FFFFFF" },
+    { "type": "range", "id": "padding_top", "label": "Padding top", "min": 20, "max": 120, "step": 4, "default": 60 },
+    { "type": "range", "id": "padding_bottom", "label": "Padding bottom", "min": 20, "max": 120, "step": 4, "default": 60 }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "Tab",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Tab label", "info": "Leave blank to use collection title" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Grid"
+    }
+  ]
+}
+{% endschema %}

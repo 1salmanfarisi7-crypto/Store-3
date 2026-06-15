@@ -1,0 +1,49 @@
+<section class="main-404 section">
+  <div class="page-width">
+    <div class="error-404">
+      <p class="error-404__code">404</p>
+      <h1 class="error-404__title">{{ 'errors.404.title' | t }}</h1>
+      <p class="error-404__text">{{ 'errors.404.subtitle' | t }}</p>
+      <a href="{{ routes.root_url }}" class="btn btn-primary btn-lg">{{ 'errors.404.back' | t }}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .error-404 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6rem 2rem;
+    gap: 1.25rem;
+  }
+
+  .error-404__code {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--color-border);
+    margin: 0;
+  }
+
+  .error-404__title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.5rem;
+    font-weight: 300;
+    margin: 0;
+  }
+
+  .error-404__text { color: var(--color-text-muted); max-width: 400px; margin: 0; }
+</style>
+
+{% schema %}
+{
+  "name": "404 Page",
+  "tag": "section",
+  "settings": [],
+  "presets": [{ "name": "404 Page" }]
+}
+{% endschema %}

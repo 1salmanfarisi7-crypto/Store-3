@@ -1,0 +1,131 @@
+<div
+  id="quick-view-modal"
+  class="quick-view"
+  x-data="quickView()"
+  x-show="open"
+  x-transition:enter="transition ease-out duration-300"
+  x-transition:enter-start="opacity-0"
+  x-transition:enter-end="opacity-100"
+  x-transition:leave="transition ease-in duration-200"
+  x-transition:leave-start="opacity-100"
+  x-transition:leave-end="opacity-0"
+  @keydown.escape.window="close()"
+  @luminary:quick-view.window="load($event.detail.handle)"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Quick View"
+  style="display: none;"
+>
+  <div class="quick-view__backdrop" @click="close()"></div>
+
+  <div class="quick-view__panel">
+    <button class="quick-view__close" @click="close()" aria-label="Close">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+
+    <div x-show="loading" class="quick-view__loading">
+      <div class="spinner" style="width:32px;height:32px;"></div>
+    </div>
+
+    <div x-show="!loading" x-html="content" class="quick-view__content"></div>
+  </div>
+</div>
+
+<style>
+  .quick-view {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .quick-view__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  .quick-view__panel {
+    position: relative;
+    background: var(--color-background);
+    border-radius: calc(var(--border-radius) * 2);
+    box-shadow: var(--shadow-xl);
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem;
+    z-index: 1;
+  }
+
+  .quick-view__close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--color-surface);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-text);
+    z-index: 2;
+    transition: background var(--transition-fast);
+  }
+
+  .quick-view__close:hover { background: var(--color-border); }
+
+  .quick-view__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+  }
+</style>
+
+<script>
+  function quickView() {
+    return {
+      open: false,
+      loading: false,
+      content: '',
+
+      async load(handle) {
+        this.open = true;
+        this.loading = true;
+        this.content = '';
+
+        try {
+          const response = await fetch(`/products/${handle}?view=quick-view`, {
+            headers: { 'Accept': 'text/html' }
+          });
+
+          if (response.ok) {
+            const html = await response.text();
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const content = doc.querySelector('.quick-view-content');
+            this.content = content ? content.innerHTML : '<p>Unable to load product.</p>';
+          }
+        } catch (err) {
+          this.content = '<p>Unable to load product details.</p>';
+          console.error('Quick view error:', err);
+        } finally {
+          this.loading = false;
+        }
+      },
+
+      close() {
+        this.open = false;
+        this.content = '';
+      }
+    }
+  }
+</script>

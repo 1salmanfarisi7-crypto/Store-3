@@ -1,0 +1,568 @@
+{%- liquid
+  assign section_id = 'hero-' | append: section.id
+  assign has_slides = false
+  if section.blocks.size > 0
+    assign has_slides = true
+  endif
+-%}
+
+<section
+  id="{{ section_id }}"
+  class="hero-banner{% if section.settings.full_height %} hero-banner--full{% endif %}"
+  aria-label="Hero Banner"
+>
+  {%- if section.blocks.size > 1 -%}
+    <div class="swiper hero-swiper" id="hero-swiper-{{ section.id }}">
+      <div class="swiper-wrapper">
+        {%- for block in section.blocks -%}
+          {% render 'hero-slide', block: block, index: forloop.index0 %}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_pagination -%}
+        <div class="swiper-pagination hero-swiper__pagination"></div>
+      {%- endif -%}
+
+      {%- if section.settings.show_navigation -%}
+        <button class="swiper-button-prev hero-swiper__btn hero-swiper__btn--prev" aria-label="Previous slide">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <button class="swiper-button-next hero-swiper__btn hero-swiper__btn--next" aria-label="Next slide">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        </button>
+      {%- endif -%}
+    </div>
+
+  {%- elsif section.blocks.size == 1 -%}
+    {%- assign block = section.blocks[0] -%}
+    {% render 'hero-slide', block: block, index: 0, single: true %}
+
+  {%- else -%}
+    {%- comment -%} Default placeholder when no blocks {%- endcomment -%}
+    <div class="hero-slide hero-slide--default">
+      <div class="hero-slide__bg" style="background: linear-gradient(135deg, #0A0A0A 0%, #2A2A2A 100%);"></div>
+      <div class="hero-slide__content hero-slide__content--center">
+        <div class="page-width">
+          <div class="hero-slide__inner">
+            <span class="eyebrow" style="color: var(--color-accent);">Welcome to {{ shop.name }}</span>
+            <h1 class="hero-slide__heading">{{ 'sections.hero.default_heading' | t }}</h1>
+            <p class="hero-slide__subheading">{{ 'sections.hero.default_subheading' | t }}</p>
+            <div class="hero-slide__buttons">
+              <a href="{{ routes.collections_url }}" class="btn btn-primary btn-lg">{{ 'sections.hero.default_button' | t }}</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- if section.settings.show_scroll_indicator -%}
+    <div class="hero-scroll-indicator">
+      <span class="hero-scroll-indicator__label">Scroll</span>
+      <div class="hero-scroll-indicator__line"></div>
+    </div>
+  {%- endif -%}
+</section>
+
+<style>
+  /* ===== HERO BANNER ===== */
+  .hero-banner {
+    position: relative;
+    overflow: hidden;
+    min-height: {{ section.settings.min_height }}px;
+  }
+
+  .hero-banner--full {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .hero-swiper { width: 100%; height: 100%; }
+
+  /* Slide */
+  .hero-slide {
+    position: relative;
+    min-height: {{ section.settings.min_height }}px;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .hero-banner--full .hero-slide {
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Background */
+  .hero-slide__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-slide__bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform 8s ease;
+  }
+
+  .swiper-slide-active .hero-slide__bg img {
+    transform: scale(1.04);
+  }
+
+  .hero-slide__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* Content */
+  .hero-slide__content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    padding: 6rem 0 4rem;
+  }
+
+  .hero-slide__content--left .page-width { text-align: left; }
+  .hero-slide__content--center .page-width { text-align: center; }
+  .hero-slide__content--right .page-width { text-align: right; }
+
+  .hero-slide__inner { max-width: 720px; }
+  .hero-slide__content--center .hero-slide__inner { margin-left: auto; margin-right: auto; }
+  .hero-slide__content--right .hero-slide__inner { margin-left: auto; }
+
+  .hero-slide__heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+    margin-bottom: 1.25rem;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease 0.2s, transform 0.8s ease 0.2s;
+  }
+
+  .swiper-slide-active .hero-slide__heading,
+  .hero-slide--single .hero-slide__heading {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-slide__subheading {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: rgba(255,255,255,0.8);
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    max-width: 520px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease 0.4s, transform 0.8s ease 0.4s;
+  }
+
+  .hero-slide__content--center .hero-slide__subheading { margin-left: auto; margin-right: auto; }
+  .hero-slide__content--right .hero-slide__subheading { margin-left: auto; }
+
+  .swiper-slide-active .hero-slide__subheading,
+  .hero-slide--single .hero-slide__subheading {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-slide__eyebrow {
+    display: block;
+    margin-bottom: 1rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s ease 0.05s, transform 0.8s ease 0.05s;
+  }
+
+  .swiper-slide-active .hero-slide__eyebrow,
+  .hero-slide--single .hero-slide__eyebrow {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .hero-slide__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s ease 0.6s, transform 0.8s ease 0.6s;
+  }
+
+  .hero-slide__content--center .hero-slide__buttons { justify-content: center; }
+  .hero-slide__content--right .hero-slide__buttons { justify-content: flex-end; }
+
+  .swiper-slide-active .hero-slide__buttons,
+  .hero-slide--single .hero-slide__buttons {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Hero Navigation */
+  .hero-swiper__btn {
+    width: 52px !important;
+    height: 52px !important;
+    background: rgba(255,255,255,0.15) !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.25) !important;
+    color: #ffffff !important;
+    border-radius: 50% !important;
+    transition: all var(--transition-base) !important;
+  }
+
+  .hero-swiper__btn:hover {
+    background: rgba(255,255,255,0.3) !important;
+  }
+
+  .hero-swiper__btn::after { display: none !important; }
+
+  .hero-swiper__btn--prev { left: 2rem !important; }
+  .hero-swiper__btn--next { right: 2rem !important; }
+
+  /* Hero Pagination */
+  .hero-swiper__pagination {
+    bottom: 1.5rem !important;
+  }
+
+  .hero-swiper__pagination .swiper-pagination-bullet {
+    background: rgba(255,255,255,0.5);
+  }
+
+  .hero-swiper__pagination .swiper-pagination-bullet-active {
+    background: #ffffff;
+  }
+
+  /* Scroll Indicator */
+  .hero-scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    z-index: 10;
+    color: rgba(255,255,255,0.6);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .hero-scroll-indicator__label {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+
+  .hero-scroll-indicator__line {
+    width: 1px;
+    height: 60px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.6), transparent);
+    animation: scrollLine 1.5s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    .hero-swiper__btn--prev { left: 1rem !important; }
+    .hero-swiper__btn--next { right: 1rem !important; }
+    .hero-scroll-indicator { display: none; }
+  }
+</style>
+
+<script>
+  (function() {
+    function initHeroSwiper(sectionEl) {
+      const swiperEl = sectionEl.querySelector('.hero-swiper');
+      if (!swiperEl) {
+        // Single slide — trigger animations
+        const slide = sectionEl.querySelector('.hero-slide');
+        if (slide) slide.classList.add('hero-slide--single');
+        return;
+      }
+
+      const swiperId = 'hero-swiper-{{ section.id }}';
+
+      window.LuminarySwiper?.init(swiperEl, {
+        loop: {{ section.settings.enable_loop | json }},
+        speed: {{ section.settings.transition_speed }},
+        effect: '{{ section.settings.transition_effect }}',
+        crossFade: true,
+        autoplay: {{ section.settings.autoplay | json }} ? {
+          delay: {{ section.settings.autoplay_speed | times: 1000 }},
+          disableOnInteraction: false,
+          pauseOnMouseEnter: true,
+        } : false,
+        pagination: {
+          el: sectionEl.querySelector('.hero-swiper__pagination'),
+          clickable: true,
+        },
+        navigation: {
+          prevEl: sectionEl.querySelector('.hero-swiper__btn--prev'),
+          nextEl: sectionEl.querySelector('.hero-swiper__btn--next'),
+        },
+        keyboard: { enabled: true },
+        a11y: {
+          prevSlideMessage: 'Previous slide',
+          nextSlideMessage: 'Next slide',
+        },
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const section = document.getElementById('{{ section_id }}');
+      if (section) initHeroSwiper(section);
+    });
+
+    document.addEventListener('shopify:section:load', (e) => {
+      const section = e.target.querySelector('#{{ section_id }}');
+      if (section) initHeroSwiper(section);
+    });
+
+    document.addEventListener('shopify:section:unload', (e) => {
+      window.LuminarySwiper?.destroy('hero-swiper-{{ section.id }}');
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero Banner",
+  "tag": "section",
+  "class": "section-hero",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "checkbox",
+      "id": "full_height",
+      "label": "Full Viewport Height",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "label": "Minimum Height",
+      "min": 400,
+      "max": 900,
+      "step": 50,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "checkbox",
+      "id": "show_scroll_indicator",
+      "label": "Show Scroll Indicator",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Slider Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_navigation",
+      "label": "Show Navigation Arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_pagination",
+      "label": "Show Pagination Dots",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay Speed",
+      "min": 3,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_loop",
+      "label": "Loop Slides",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "transition_effect",
+      "label": "Transition Effect",
+      "options": [
+        { "value": "slide", "label": "Slide" },
+        { "value": "fade", "label": "Fade" }
+      ],
+      "default": "fade"
+    },
+    {
+      "type": "range",
+      "id": "transition_speed",
+      "label": "Transition Speed",
+      "min": 300,
+      "max": 1500,
+      "step": 100,
+      "unit": "ms",
+      "default": 800
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Background"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_mobile",
+          "label": "Mobile Image (optional)"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Background Video (overrides image)"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "label": "Overlay Opacity",
+          "min": 0,
+          "max": 90,
+          "step": 5,
+          "unit": "%",
+          "default": 40
+        },
+        {
+          "type": "color",
+          "id": "overlay_color",
+          "label": "Overlay Color",
+          "default": "#000000"
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "Eyebrow Text"
+        },
+        {
+          "type": "textarea",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Power. Precision. Perfection."
+        },
+        {
+          "type": "textarea",
+          "id": "subheading",
+          "label": "Subheading",
+          "default": "Discover our collection of premium products designed to elevate your everyday."
+        },
+        {
+          "type": "color",
+          "id": "text_color",
+          "label": "Text Color",
+          "default": "#FFFFFF"
+        },
+        {
+          "type": "select",
+          "id": "content_position",
+          "label": "Content Position",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "select",
+          "id": "vertical_position",
+          "label": "Vertical Position",
+          "options": [
+            { "value": "flex-start", "label": "Top" },
+            { "value": "center", "label": "Middle" },
+            { "value": "flex-end", "label": "Bottom" }
+          ],
+          "default": "center"
+        },
+        {
+          "type": "header",
+          "content": "Buttons"
+        },
+        {
+          "type": "text",
+          "id": "button_primary_label",
+          "label": "Primary Button Label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "button_primary_link",
+          "label": "Primary Button Link"
+        },
+        {
+          "type": "text",
+          "id": "button_secondary_label",
+          "label": "Secondary Button Label"
+        },
+        {
+          "type": "url",
+          "id": "button_secondary_link",
+          "label": "Secondary Button Link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Banner",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "heading": "Power. Precision. Perfection.",
+            "subheading": "Discover our collection of premium products designed to elevate your everyday.",
+            "button_primary_label": "Shop Now",
+            "overlay_opacity": 45
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

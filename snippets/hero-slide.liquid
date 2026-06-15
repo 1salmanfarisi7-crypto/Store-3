@@ -1,0 +1,139 @@
+{%- liquid
+  assign wrapper_tag = 'div'
+  assign wrapper_class = 'swiper-slide hero-slide'
+  if single
+    assign wrapper_class = 'hero-slide hero-slide--single'
+  endif
+-%}
+
+<{{ wrapper_tag }} class="{{ wrapper_class }}" {% unless single %}style="overflow: hidden;"{% endunless %} {{ block.shopify_attributes }}>
+
+  {%- comment -%} Background {%- endcomment -%}
+  <div class="hero-slide__bg">
+    {%- if block.settings.video != blank -%}
+      {{ block.settings.video | video_tag:
+        autoplay: true,
+        loop: true,
+        muted: true,
+        playsinline: true,
+        class: 'hero-slide__video',
+        poster: block.settings.image | image_url: width: 1920
+      }}
+    {%- elsif block.settings.image != blank -%}
+      {%- comment -%} Mobile image {%- endcomment -%}
+      {%- if block.settings.image_mobile != blank -%}
+        <picture>
+          <source
+            srcset="{{ block.settings.image_mobile | image_url: width: 768 }}"
+            media="(max-width: 767px)"
+          >
+          <img
+            src="{{ block.settings.image | image_url: width: 1920 }}"
+            srcset="
+              {{ block.settings.image | image_url: width: 768 }} 768w,
+              {{ block.settings.image | image_url: width: 1200 }} 1200w,
+              {{ block.settings.image | image_url: width: 1920 }} 1920w
+            "
+            sizes="100vw"
+            alt="{{ block.settings.heading | escape }}"
+            loading="{% if index == 0 %}eager{% else %}lazy{% endif %}"
+            fetchpriority="{% if index == 0 %}high{% else %}low{% endif %}"
+            width="1920"
+            height="{{ 1920 | divided_by: block.settings.image.aspect_ratio | round }}"
+          >
+        </picture>
+      {%- else -%}
+        <img
+          src="{{ block.settings.image | image_url: width: 1920 }}"
+          srcset="
+            {{ block.settings.image | image_url: width: 768 }} 768w,
+            {{ block.settings.image | image_url: width: 1200 }} 1200w,
+            {{ block.settings.image | image_url: width: 1920 }} 1920w
+          "
+          sizes="100vw"
+          alt="{{ block.settings.heading | escape }}"
+          loading="{% if index == 0 %}eager{% else %}lazy{% endif %}"
+          fetchpriority="{% if index == 0 %}high{% else %}low{% endif %}"
+          width="1920"
+          height="{{ 1920 | divided_by: block.settings.image.aspect_ratio | round }}"
+        >
+      {%- endif -%}
+    {%- else -%}
+      <div style="background: linear-gradient(135deg, #0A0A0A 0%, #2A2A2A 100%); position: absolute; inset: 0;"></div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Overlay {%- endcomment -%}
+  {%- if block.settings.overlay_opacity > 0 -%}
+    <div
+      class="hero-slide__overlay"
+      style="background: {{ block.settings.overlay_color }}; opacity: {{ block.settings.overlay_opacity | divided_by: 100.0 }};"
+    ></div>
+  {%- endif -%}
+
+  {%- comment -%} Content {%- endcomment -%}
+  <div
+    class="hero-slide__content hero-slide__content--{{ block.settings.content_position }}"
+    style="align-items: {{ block.settings.vertical_position }}; color: {{ block.settings.text_color }};"
+  >
+    <div class="page-width" style="width: 100%;">
+      <div class="hero-slide__inner">
+
+        {%- if block.settings.eyebrow != blank -%}
+          <span class="hero-slide__eyebrow eyebrow" style="color: var(--color-accent);">
+            {{ block.settings.eyebrow }}
+          </span>
+        {%- endif -%}
+
+        {%- if block.settings.heading != blank -%}
+          <h1 class="hero-slide__heading" style="color: {{ block.settings.text_color }};">
+            {{ block.settings.heading | newline_to_br }}
+          </h1>
+        {%- endif -%}
+
+        {%- if block.settings.subheading != blank -%}
+          <p class="hero-slide__subheading" style="color: rgba(255,255,255,0.8);">
+            {{ block.settings.subheading }}
+          </p>
+        {%- endif -%}
+
+        {%- if block.settings.button_primary_label != blank or block.settings.button_secondary_label != blank -%}
+          <div class="hero-slide__buttons">
+            {%- if block.settings.button_primary_label != blank -%}
+              <a
+                href="{{ block.settings.button_primary_link | default: '#' }}"
+                class="btn btn-primary btn-lg"
+                style="background: {{ block.settings.text_color }}; color: #000;"
+              >
+                {{ block.settings.button_primary_label }}
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            {%- endif -%}
+
+            {%- if block.settings.button_secondary_label != blank -%}
+              <a
+                href="{{ block.settings.button_secondary_link | default: '#' }}"
+                class="btn btn-ghost"
+                style="color: {{ block.settings.text_color }}; border-bottom-color: {{ block.settings.text_color }};"
+              >
+                {{ block.settings.button_secondary_label }}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+      </div>
+    </div>
+  </div>
+
+</{{ wrapper_tag }}>
+
+<style>
+  .hero-slide__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

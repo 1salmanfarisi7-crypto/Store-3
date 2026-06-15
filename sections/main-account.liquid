@@ -1,0 +1,83 @@
+<section class="main-account section">
+  <div class="page-width">
+    <div class="account-header">
+      <h1 class="account-header__title">{{ 'customer.account.title' | t }}, {{ customer.first_name }}</h1>
+      <a href="{{ routes.account_logout_url }}" class="btn btn-secondary">{{ 'customer.account.logout' | t }}</a>
+    </div>
+
+    <div class="account-grid">
+      <div class="account-main">
+        <h2 class="account-section__title">{{ 'customer.account.orders' | t }}</h2>
+
+        {%- if customer.orders.size > 0 -%}
+          <div class="orders-table-wrap">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for order in customer.orders -%}
+                  <tr>
+                    <td><a href="{{ order.customer_url }}" class="orders-table__link">{{ order.name }}</a></td>
+                    <td>{{ order.created_at | date: '%B %-d, %Y' }}</td>
+                    <td><span class="orders-table__status">{{ order.fulfillment_status_label }}</span></td>
+                    <td>{{ order.total_net_amount | money }}</td>
+                    <td><a href="{{ order.customer_url }}" class="btn btn-sm btn-secondary">View</a></td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+        {%- else -%}
+          <p class="account-empty">{{ 'customer.account.no_orders' | t }}</p>
+        {%- endif -%}
+      </div>
+
+      <div class="account-sidebar">
+        <h2 class="account-section__title">Default Address</h2>
+        {%- if customer.default_address -%}
+          <address class="account-address">
+            {{ customer.default_address | format_address }}
+          </address>
+        {%- else -%}
+          <p class="account-empty">No address saved.</p>
+        {%- endif -%}
+        <a href="{{ routes.account_addresses_url }}" class="btn btn-outline" style="margin-top: 1rem;">
+          {{ 'customer.addresses.title' | t }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .account-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--color-border); }
+  .account-header__title { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 300; margin: 0; }
+  .account-grid { display: grid; gap: 3rem; }
+  @media (min-width: 1024px) { .account-grid { grid-template-columns: 2fr 1fr; } }
+  .account-section__title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; margin-bottom: 1.25rem; }
+  .orders-table-wrap { overflow-x: auto; }
+  .orders-table { width: 100%; border-collapse: collapse; }
+  .orders-table th { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid var(--color-border); }
+  .orders-table td { padding: 1rem; border-bottom: 1px solid var(--color-border); font-size: 0.9375rem; color: var(--color-text); }
+  .orders-table__link { color: var(--color-primary); font-weight: 500; text-decoration: none; }
+  .orders-table__link:hover { text-decoration: underline; }
+  .orders-table__status { font-size: 0.8125rem; font-weight: 600; padding: 0.25rem 0.625rem; background: var(--color-surface); border-radius: 4px; }
+  .account-address { font-style: normal; font-size: 0.9375rem; line-height: 1.7; color: var(--color-text-muted); }
+  .account-empty { color: var(--color-text-muted); }
+</style>
+
+{% schema %}
+{
+  "name": "Account Page",
+  "tag": "section",
+  "settings": [],
+  "presets": [{ "name": "Account Page" }]
+}
+{% endschema %}
